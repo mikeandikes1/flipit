@@ -1,0 +1,951 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlipIt — Five Letter Word Game</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%2355a66a'/%3E%3Ctext x='50' y='72' font-size='64' font-weight='900' text-anchor='middle' fill='white' font-family='Arial'%3EF%3C/text%3E%3C/svg%3E">
+<script>
+(function(){var t=null;try{t=localStorage.getItem("flipit_theme");}catch(e){}
+if(t!=="light"&&t!=="dark")t=(window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";
+document.documentElement.setAttribute("data-theme",t);})();
+</script>
+<style>
+:root {
+  color-scheme: dark;
+  --bg:#111315; --panel:#1b1e22; --line:#3b4047; --text:#f5f7fa;
+  --muted:#a9b0ba; --green:#55a66a; --yellow:#c6a843; --gray:#555b63;
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#252b32 0%,var(--bg) 58%);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;display:flex;justify-content:center}
+.app{width:min(100%,560px);padding:18px 16px 30px}
+header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:5px 2px 15px;gap:10px}
+.brand-copy{display:flex;align-items:center;gap:10px;min-width:0}
+@media(max-width:420px){.sub{font-size:10px;letter-spacing:1px}}
+h1{font-size:clamp(25px,6vw,34px);letter-spacing:5px;margin:0;font-weight:900}
+.sub{color:var(--muted);font-size:12px;letter-spacing:1.5px;margin-top:3px}
+.iconbtn{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:11px;padding:9px 11px;font-size:17px;cursor:pointer}
+.status{min-height:48px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;font-size:14px;padding:9px}
+.board{display:grid;grid-template-columns:repeat(5, min(15vw,58px));gap:7px;justify-content:center;margin:10px auto 20px}
+.tile{width:min(15vw,58px);height:min(15vw,58px);border:2px solid #4a5058;border-radius:9px;display:grid;place-items:center;font-size:clamp(23px,6vw,29px);font-weight:850;text-transform:uppercase;background:#191c20;transition:transform .12s,border-color .15s,background .2s}
+.tile.filled{border-color:#858d98;animation:pop .12s ease}
+.tile.spent{visibility:hidden}.tile.unused{display:none}
+.tile.correct{background:var(--green);border-color:var(--green)}
+.tile.present{background:var(--yellow);border-color:var(--yellow)}
+.tile.absent{background:var(--gray);border-color:var(--gray)}
+.tile.reveal{animation:flip .72s cubic-bezier(.2,.75,.25,1)}
+@keyframes pop{50%{transform:scale(1.08)}}
+@keyframes flip{0%{transform:rotateX(0)}50%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+.shake{animation:shake .42s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+.keyboard{display:grid;gap:7px;margin:0 auto;max-width:500px}
+.keyrow{display:flex;justify-content:center;gap:5px}
+.key{height:53px;min-width:0;flex:1;max-width:43px;border:0;border-radius:7px;background:#747d88;color:white;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 3px 0 #454b53;touch-action:manipulation}
+.key.wide{max-width:76px;font-size:11px}
+.key.correct{background:var(--green)}.key.present{background:var(--yellow)}.key.absent{background:#3e444b;color:#c4c9d0}
+.key:active{transform:translateY(2px);box-shadow:0 1px 0 #454b53}
+.actions{display:flex;justify-content:center;gap:9px;margin:17px 0 10px;flex-wrap:wrap}
+.action{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:10px 15px;border-radius:10px;font-weight:750;cursor:pointer}
+.action.primary{background:#286b43;border-color:#398653}
+.action:disabled{opacity:.45;cursor:not-allowed}
+.legend{display:flex;justify-content:center;gap:15px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:14px}
+.dot{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.modalback{position:fixed;inset:0;z-index:10002;background:#000b;display:none;place-items:center;padding:18px;backdrop-filter:blur(7px)}
+.modalback.show{display:grid}
+.modal{width:min(100%,390px);background:#20252b;border:1px solid var(--line);border-radius:18px;padding:23px;text-align:center;box-shadow:0 20px 70px #0009}
+.modal h2{margin:0 0 9px;font-size:26px}.modal p{color:var(--muted);line-height:1.5}
+.confetti{position:fixed;top:-20px;width:9px;height:14px;pointer-events:none;z-index:5;animation:fall 2.4s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(780deg);opacity:.15}}
+.small{color:var(--muted);font-size:12px;text-align:center;margin-top:13px}
+@media(max-width:420px){.leader-stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:360px){.key{height:47px;font-size:12px}.key.wide{font-size:9px}.board{gap:5px}}
+
+.leaderboard{margin:18px auto 0;padding:14px 15px;background:var(--panel);border:1px solid var(--line);border-radius:14px;max-width:460px;text-align:center}
+.leaderboard h2{font-size:15px;letter-spacing:.7px;margin:0 0 12px}
+.leader-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.leader-stats div{display:flex;flex-direction:column;gap:3px;padding:9px 4px;background:#14171a;border-radius:10px}
+.leader-stats strong{font-size:25px;color:#f5f7fa;font-weight:900}
+.leader-stats span{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.leader-note{font-size:11px;color:var(--muted);margin:11px 2px 0}
+
+/* Intro: short tile-flip */
+#introSplash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;align-content:center;gap:22px;background:radial-gradient(ellipse at 50% 40%,#1b2a22 0%,#0b0e10 70%);animation:introExit .45s ease 2.1s forwards}
+.intro-tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:min(78vw,320px);perspective:700px}
+.intro-tiles b{aspect-ratio:1;display:grid;place-items:center;border-radius:10px;font-size:clamp(24px,8vw,36px);font-weight:900;color:#fff;background:#1b1e22;border:2px solid #4a5058;animation:introFlip .6s cubic-bezier(.3,.7,.3,1) both}
+.intro-tiles b:nth-child(1){--c:var(--green);animation-delay:.2s}.intro-tiles b:nth-child(2){--c:var(--yellow);animation-delay:.34s}.intro-tiles b:nth-child(3){--c:var(--gray);animation-delay:.48s}.intro-tiles b:nth-child(4){--c:var(--green);animation-delay:.62s}.intro-tiles b:nth-child(5){--c:var(--yellow);animation-delay:.76s}
+@keyframes introFlip{0%{transform:rotateX(0)}50%{transform:rotateX(90deg);background:#1b1e22}51%{background:var(--c);border-color:var(--c)}100%{transform:rotateX(0);background:var(--c);border-color:var(--c)}}
+.intro-sub{color:var(--muted);font-size:12px;font-weight:800;letter-spacing:.4em;text-indent:.4em;opacity:0;animation:introFade .5s ease 1.2s forwards}
+.intro-skip{position:absolute;bottom:22px;font-size:10px;font-weight:800;letter-spacing:.25em;color:rgba(255,255,255,.4)}
+@keyframes introFade{to{opacity:1}}
+@keyframes introExit{to{opacity:0;visibility:hidden;pointer-events:none}}
+main.app{opacity:0;animation:gameReveal .5s ease 2.3s forwards}
+@keyframes gameReveal{to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#introSplash{animation-delay:.6s}.intro-tiles b{animation-duration:.01ms}main.app{animation-delay:.7s}#home{animation-delay:.7s!important}}
+
+/* FlipIt arcade expansion */
+.arcade{margin:18px auto 0;padding:16px;background:linear-gradient(145deg,#202831,#171b20);border:1px solid #48515c;border-radius:16px;max-width:520px}
+.arcade h2{font-size:17px;margin:0 0 12px}.arcade-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.arcade-card{background:#11161b;border:1px solid #39434e;border-radius:12px;padding:11px;min-width:0}
+.arcade-card strong{display:block;font-size:13px;margin-bottom:5px}.arcade-card small{color:var(--muted);font-size:11px}
+.arcade select,.arcade input{width:100%;margin-top:7px;background:#252d35;color:white;border:1px solid #53606d;border-radius:8px;padding:9px;font:inherit;min-width:0;cursor:pointer}.arcade select:focus,.arcade input:focus{outline:2px solid #66e68a;outline-offset:2px}.arcade #difficultyHelp{display:block;margin-top:5px}
+.arcade button{background:#263b32;color:white;border:1px solid #4b8061;border-radius:9px;padding:9px 11px;font-weight:750;cursor:pointer;margin-top:8px}
+.arcade .widecard{grid-column:1/-1}.pillrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.pill{font-size:11px;background:#303943;border-radius:99px;padding:5px 8px;color:#e8edf2}
+#profileName{max-width:100%}.arcade-note{font-size:11px;color:var(--muted);line-height:1.45;margin:10px 0 0}
+@media(max-width:390px){.arcade-grid{grid-template-columns:1fr}}
+
+
+/* FlipIt bonus visual polish */
+@keyframes flipitVictoryGlow{0%,100%{filter:drop-shadow(0 0 0 transparent)}50%{filter:drop-shadow(0 0 12px rgba(34,197,94,.65))}}
+@keyframes flipitDefeatShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+body.flipit-victory .board .tile.correct{animation:flipitVictoryGlow .9s ease-in-out 2}
+body.flipit-defeat .board{animation:flipitDefeatShake .35s ease-in-out}
+body.rainbow-keys .key{animation:flipitRainbow 3s linear infinite alternate}
+@keyframes flipitRainbow{0%{box-shadow:0 0 4px #ec4899}50%{box-shadow:0 0 7px #22d3ee}100%{box-shadow:0 0 7px #a3e635}}
+
+body.gold-frame .tile.correct{background:linear-gradient(135deg,#facc15,#a16207)!important;border-color:#fde68a!important;color:#422006!important}
+
+@keyframes levelUpPop{0%{transform:scale(1)}45%{transform:scale(1.25);box-shadow:0 0 18px #facc15}100%{transform:scale(1)}}.level-up-pop{animation:levelUpPop .8s ease-out}
+
+.room-join-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.room-join-row input{flex:1;min-width:180px;max-width:100%;box-sizing:border-box}
+#joinRoomInput{text-transform:uppercase}
+
+/* ===== Layout polish ===== */
+.app{width:min(100%,560px);padding:14px 14px 40px}
+header{position:relative}
+h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.status{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:12px 0 4px;min-height:52px;line-height:1.35}
+.board{grid-template-columns:repeat(5,var(--tile));gap:7px;--tile:min(15.5vw,62px);margin:14px auto 22px}
+.tile{width:var(--tile);height:var(--tile);background:#15181c}
+.keyboard{width:100%}
+.key{max-width:44px;padding:0;transition:background .2s,transform .05s}
+.key.wide{flex:1.55;max-width:66px;font-size:11px;letter-spacing:.2px}
+.key:focus-visible,.action:focus-visible,.iconbtn:focus-visible,.arcade button:focus-visible,.arcade select:focus-visible,.arcade input:focus-visible{outline:2px solid #8be9a3;outline-offset:2px}
+.action{transition:filter .15s,transform .05s}.action:hover:not(:disabled){filter:brightness(1.2)}.action:active{transform:translateY(1px)}
+.legend{gap:8px 16px}
+.small{line-height:1.5;padding:0 8px}
+.side{display:flex;flex-direction:column;gap:16px;margin-top:18px}
+.side .leaderboard,.side .arcade{margin:0;max-width:none}
+.arcade label{display:block;margin:12px 0 0;font-size:12px;font-weight:750;color:#cfd6de;letter-spacing:.2px}
+.arcade small{display:block;line-height:1.4;margin-top:2px}
+.arcade select{margin-top:5px}
+.arcade-card>strong{font-size:14px}
+.arcade button{transition:filter .15s}.arcade button:hover{filter:brightness(1.25)}
+.arcade-card .pillrow button{margin-top:0}
+.arcade .widecard .pillrow{gap:8px}
+#challengeInfo{margin-top:10px}
+#roomCode{margin:10px 0 0;padding:7px 10px;background:#0c1014;border-radius:8px;font-variant-numeric:tabular-nums}
+.room-join-row{margin-top:8px}.room-join-row input{margin-top:0}.room-join-row button{margin-top:0}
+.arcade-grid{align-items:start}
+.arcade .arcade-grid>.arcade-card:nth-child(-n+2){grid-column:1/-1}
+body.neon-mode .tile.filled{border-color:#4cffa1;box-shadow:0 0 10px rgba(76,255,161,.45)}
+body.neon-mode .tile.correct{box-shadow:0 0 14px rgba(85,166,106,.8)}
+.intro-skip{position:absolute;right:16px;top:14px;z-index:10;font-size:10px;font-weight:850;letter-spacing:.25em;color:rgba(224,255,224,.6);padding:8px;cursor:pointer}
+.modal{animation:modalIn .22s ease}@keyframes modalIn{from{opacity:0;transform:translateY(10px) scale(.97)}}
+@media(max-width:420px){.app{padding:10px 10px 32px}.board{gap:6px}.arcade{padding:13px}}
+@media(min-width:1000px){
+  .app{width:min(100%,1120px);display:grid;grid-template-columns:minmax(0,520px) minmax(0,1fr);column-gap:36px;align-items:start;padding-top:26px}
+  .app>header{grid-column:1/-1;margin-bottom:6px}
+  .app>:not(header):not(.side){grid-column:1}
+  .app>.side{grid-column:2;grid-row:2 / span 12;margin-top:12px}
+  .arcade-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce){.tile.reveal,.shake,.modal{animation-duration:.01ms}}
+
+/* ===== Home screen ===== */
+#home{position:fixed;inset:0;z-index:9000;overflow-y:auto;display:flex;justify-content:center;align-items:flex-start;padding:24px 16px 32px;
+  background:radial-gradient(ellipse at 50% 0%,#1d3a2a 0%,transparent 55%),radial-gradient(ellipse at 90% 90%,#3a2f12 0%,transparent 45%),#0b0e10;
+  opacity:0;animation:gameReveal .5s ease 2.3s forwards}
+#home.hidden{display:none}
+.home-wrap{width:min(100%,520px);margin:auto 0;display:flex;flex-direction:column;gap:18px;text-align:center}
+.home-logo{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;width:min(78vw,300px);margin:6px auto 0}
+.home-logo b{aspect-ratio:1;display:grid;place-items:center;border-radius:10px;font-size:clamp(22px,7vw,32px);font-weight:900;color:#fff;background:var(--gray);animation:pop .5s ease backwards}
+.home-logo b:nth-child(1),.home-logo b:nth-child(4){background:var(--green)}
+.home-logo b:nth-child(2),.home-logo b:nth-child(5){background:var(--yellow)}
+.home-logo b:nth-child(2){animation-delay:.1s}.home-logo b:nth-child(3){animation-delay:.2s}.home-logo b:nth-child(4){animation-delay:.3s}.home-logo b:nth-child(5){animation-delay:.4s}
+#home h2{margin:0;font-size:15px;letter-spacing:.3em;color:var(--muted);font-weight:800}
+.home-tag{margin:-8px 0 0;color:var(--muted);font-size:14px}
+.home-greet{font-weight:800;font-size:16px}
+.home-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.home-stats div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 4px;display:flex;flex-direction:column;gap:2px}
+.home-stats strong{font-size:22px}.home-stats span{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.home-play{width:100%;border:0;border-radius:14px;padding:17px;font-size:19px;font-weight:900;letter-spacing:.08em;color:#fff;cursor:pointer;background:linear-gradient(135deg,#2f8f55,#286b43);box-shadow:0 4px 0 #1b4a2f,0 10px 30px rgba(60,200,110,.2);transition:transform .08s}
+.home-play:active{transform:translateY(3px);box-shadow:0 1px 0 #1b4a2f}
+.home-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.home-grid button,.home-link{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:12px;padding:13px 8px;font:inherit;font-weight:750;font-size:14px;cursor:pointer;transition:filter .15s}
+.home-grid button small{display:block;font-weight:500;color:var(--muted);font-size:11px;margin-top:3px}
+.home-grid button:hover,.home-link:hover{filter:brightness(1.25)}
+.home-link{background:none;border:0;color:var(--muted);font-size:13px;text-decoration:underline}
+.home-play:focus-visible,.home-grid button:focus-visible,.home-link:focus-visible{outline:2px solid #8be9a3;outline-offset:2px}
+.homebtn{margin-right:8px}
+
+/* ===== Light theme ===== */
+.theme-toggle{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:11px;padding:9px 11px;font-size:17px;cursor:pointer;line-height:1}
+.home-theme{position:absolute;top:16px;right:16px}
+html[data-theme="light"]{color-scheme:light;--bg:#f3f5f7;--panel:#ffffff;--line:#cdd4dc;--text:#1a1d21;--muted:#586270;--green:#4c9a62;--yellow:#c9a227;--gray:#787c7e}
+html[data-theme="light"] body{background:radial-gradient(ellipse at top,#ffffff 0%,var(--bg) 62%)}
+html[data-theme="light"] .tile{background:#fff;border-color:#c3cad2}
+html[data-theme="light"] .tile.filled{border-color:#7b838d}
+html[data-theme="light"] .tile.correct,html[data-theme="light"] .tile.present,html[data-theme="light"] .tile.absent{color:#fff}
+html[data-theme="light"] .key{background:#d3d6da;color:#1a1d21;box-shadow:0 3px 0 #aeb3b9}
+html[data-theme="light"] .key:active{box-shadow:0 1px 0 #aeb3b9}
+html[data-theme="light"] .key.correct{background:var(--green);color:#fff}
+html[data-theme="light"] .key.present{background:var(--yellow);color:#fff}
+html[data-theme="light"] .key.absent{background:#787c7e;color:#fff}
+html[data-theme="light"] .action.primary{background:#2f8f55;border-color:#2f8f55;color:#fff}
+html[data-theme="light"] .leader-stats div{background:#eef1f4}
+html[data-theme="light"] .leader-stats strong{color:var(--text)}
+html[data-theme="light"] .arcade{background:linear-gradient(145deg,#ffffff,#eef2f6);border-color:#cdd4dc}
+html[data-theme="light"] .arcade-card{background:#f7f9fb;border-color:#d3dae1}
+html[data-theme="light"] .arcade label{color:#3b4450}
+html[data-theme="light"] .arcade select,html[data-theme="light"] .arcade input{background:#fff;color:var(--text);border-color:#b9c2cc}
+html[data-theme="light"] .arcade button{background:#e3f1e8;color:#1b4a2f;border-color:#8cc3a1}
+html[data-theme="light"] .pill{background:#e3e8ee;color:#2a313a}
+html[data-theme="light"] #roomCode{background:#e9edf1}
+html[data-theme="light"] .modal{background:#fff;border-color:var(--line);box-shadow:0 20px 70px #0004}
+html[data-theme="light"] .modalback{background:#0006}
+html[data-theme="light"] #introSplash{background:radial-gradient(ellipse at 50% 40%,#ffffff 0%,#e8edf1 75%)}
+html[data-theme="light"] .intro-tiles b{background:#fff;border-color:#c3cad2;color:#1a1d21}
+html[data-theme="light"] .intro-sub,html[data-theme="light"] .intro-skip{color:#586270}
+html[data-theme="light"] #home{background:radial-gradient(ellipse at 50% 0%,#d7efe0 0%,transparent 55%),radial-gradient(ellipse at 90% 90%,#f6e8bd 0%,transparent 45%),#f3f5f7}
+html[data-theme="light"] .home-logo b,html[data-theme="light"] .intro-tiles b[style]{color:#fff}
+html[data-theme="light"] .home-grid button,html[data-theme="light"] .home-stats div{box-shadow:0 1px 3px rgba(0,0,0,.06)}
+html[data-theme="light"] .small,html[data-theme="light"] .legend{color:var(--muted)}
+html[data-theme="light"] body.gold-frame .tile.correct{color:#422006!important}
+html[data-theme="light"] .tile.correct{background:var(--green);border-color:var(--green)}
+html[data-theme="light"] .tile.present{background:var(--yellow);border-color:var(--yellow)}
+html[data-theme="light"] .tile.absent{background:var(--gray);border-color:var(--gray)}
+html[data-theme="light"] body.gold-frame .tile.correct{background:linear-gradient(135deg,#facc15,#a16207)!important}
+@media(max-width:480px){h1{letter-spacing:2px;font-size:clamp(20px,6vw,26px)}header{gap:6px}header .iconbtn,header .theme-toggle{padding:8px 9px;font-size:16px}header>div:last-child{gap:5px!important}.sub{letter-spacing:1px}}
+</style>
+</head>
+<body>
+<div id="introSplash" aria-label="FlipIt intro">
+  <div class="intro-tiles" aria-hidden="true"><b>F</b><b>L</b><b>I</b><b>P</b><b>IT</b></div>
+  <div class="intro-sub">FIVE LETTER WORD GAME</div>
+  <div class="intro-skip">TAP TO SKIP</div>
+</div>
+<div id="home" role="dialog" aria-label="FlipIt home">
+  <button class="theme-toggle home-theme" aria-label="Switch light or dark mode" title="Switch light/dark mode">☀️</button>
+  <div class="home-wrap">
+    <div class="home-logo" aria-hidden="true"><b>F</b><b>L</b><b>I</b><b>P</b><b>IT</b></div>
+    <h2>FIVE LETTER WORD GAME</h2>
+    <div class="home-greet" id="homeGreet">Welcome back!</div>
+    <div class="home-stats">
+      <div><strong id="homeStreak">0</strong><span>Streak</span></div>
+      <div><strong id="homeLevel">1</strong><span>Level</span></div>
+      <div><strong id="homeWins">0</strong><span>No-hint wins</span></div>
+    </div>
+    <button class="home-play" id="homePlay">▶ PLAY</button>
+    <div class="home-grid">
+      <button data-home-mode="daily">📅 Daily word<small>Same word for everyone</small></button>
+      <button data-home-mode="ai">🤖 Bot battle<small>Race an AI</small></button>
+      <button data-home-mode="lightning">⚡ Lightning<small>2 minutes, many words</small></button>
+      <button data-home-mode="genius">🧠 Genius<small>Only 4 guesses</small></button>
+    </div>
+    <button class="home-link" id="homeHow">How to play</button>
+  </div>
+</div>
+<main class="app">
+  <header>
+    <div class="brand-copy"><div><h1>FLIPIT</h1><div class="sub">FIVE LETTER WORD GAME</div></div></div>
+    <div style="display:flex;gap:8px"><button class="theme-toggle" id="themeToggle" aria-label="Switch light or dark mode" title="Switch light/dark mode">☀️</button><button class="iconbtn" id="homeBtn" aria-label="Home">⌂</button><button class="iconbtn" id="helpBtn" aria-label="How to play">ⓘ</button></div>
+  </header>
+  <div class="status" id="status" aria-live="polite">Guess the secret word. Good luck! ✨</div>
+  <div class="arcade-card" id="botCard" style="display:none; margin: 0 auto 14px; max-width: 520px; width: 100%; text-align: left; border: 1px solid var(--accent, #7c5cff);"><strong>🤖 AI opponent</strong><small id="botStatus">The bot is ready to compete!</small><div class="pillrow"><span class="pill" id="botScore">Bot: 0 guesses</span><span class="pill" id="playerScore">You: 0 guesses</span></div></div>
+  <div class="arcade-card" id="challengePanel" style="display:none;margin:0 auto 14px;max-width:520px;width:100%;text-align:left"><strong id="challengeTitle">⚡ Challenge</strong><small id="challengeStatus">Ready!</small><div class="pillrow"><span class="pill" id="timerReadout">⏱️ 02:00</span><span class="pill" id="comboReadout">🔥 Combo x0</span><span class="pill" id="perfectReadout">⭐ Perfect guesses: 0</span></div></div>
+  <section class="board" id="board" aria-label="Word grid"></section>
+  <section class="keyboard" id="keyboard" aria-label="On-screen keyboard"></section>
+  <div class="actions">
+    <button class="action" id="hintBtn">💡 Hint (costs 1 guess)</button>
+    <button class="action primary" id="newBtn">↻ New game</button>
+  </div>
+  <div class="legend">
+    <span><i class="dot" style="background:var(--green)"></i>Right letter, right spot</span>
+    <span><i class="dot" style="background:var(--yellow)"></i>Right letter, wrong spot</span>
+    <span><i class="dot" style="background:var(--gray)"></i>Not in word</span>
+  </div>
+  <div class="small">Six turns total. Try not to use hints — win without them to build your streak! 🔥</div>
+  <aside class="side">
+  <section class="leaderboard" aria-label="No-hint win leaderboard">
+    <h2>🏆 No-Hint Leaderboard</h2>
+    <div class="leader-stats">
+      <div><strong id="currentStreak">0</strong><span>Current streak</span></div>
+      <div><strong id="bestStreak">0</strong><span>Best streak</span></div>
+      <div><strong id="noHintWins">0</strong><span>No-hint wins</span></div>
+      <div><strong id="gamesPlayed">0</strong><span>Games played</span></div>
+    </div>
+    <p class="leader-note">Win without using a hint to grow your streak. A hinted win or a loss resets it.</p>
+  </section>
+
+  <section class="arcade" aria-label="FlipIt arcade hub">
+    <h2>🚀 FLIPIT ARCADE HUB</h2>
+    <div class="arcade-grid">
+      <div class="arcade-card"><strong>🎮 Game mode</strong><small>Choose your challenge</small>
+        <select id="modeSelect"><option value="classic">Classic — 6 guesses</option><option value="genius">Genius — 4 guesses</option><option value="impossible">Impossible — 3 guesses</option><option value="survival">Survival — 1 hint-free run</option><option value="speed">Speed Flip — beat the clock</option><option value="mystery">Mystery — surprise mode</option><option value="reverse">Reverse — limited clues</option><option value="practice">Practice — relaxed play</option><option value="infinite">Endless — keep your streak going</option><option value="ai">🤖 Bot Battle — race an AI</option><option value="bomb">💣 Time Bomb — beat the countdown</option><option value="blind">🙈 Blind Flip — hidden color clues</option><option value="boss">👾 Boss Battle — challenge the AI boss</option><option value="lightning">⚡ Lightning Round — 2 minutes</option><option value="double">🔥 Double Trouble — two-word challenge</option><option value="hacker">💻 Hacker Mode — partial clues</option><option value="sudden">☠️ Sudden Death — one guess</option><option value="norepeat">🚫 No Repeat — never reuse a word</option></select>
+      </div>
+
+      <div class="arcade-card"><strong>⚙️ Challenge settings</strong><small>Customize your opponent and player style</small>
+        <label for="aiDifficulty">AI difficulty</label><select id="aiDifficulty" aria-label="Choose AI difficulty"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option><option value="expert">Expert</option></select><small id="difficultyHelp" aria-live="polite">Medium · balanced opponent</small>
+        <label for="avatarSelect">Player avatar</label><select id="avatarSelect"><option value="😎">😎 Starter (0 wins)</option><option value="🦊">🦊 Fox (3 no-hint wins)</option><option value="🐸">🐸 Frog (5 no-hint wins)</option><option value="🐼">🐼 Panda (8 no-hint wins)</option><option value="🤖">🤖 Robot (12 no-hint wins)</option><option value="🐉">🐉 Dragon (20 no-hint wins)</option><option value="🦄">🦄 Unicorn (30 no-hint wins)</option></select>
+        <label for="frameSelect">Profile frame</label><select id="frameSelect"><option value="plain">Classic frame</option><option value="gold">Gold frame</option><option value="rainbow">Rainbow frame</option><option value="neon">Neon frame</option></select><small id="frameUnlockNote">Frames unlock as you level up.</small><label for="titleSelect">Player title</label><select id="titleSelect"><option value="rookie">🌱 Rookie</option><option value="wizard">🪄 Word Wizard</option><option value="legend">👑 Flip Legend</option><option value="streak">🔥 Streak Master</option><option value="brain">🧠 Brainiac</option><option value="royal">💎 Royal Flipper</option><option value="mythic">🐉 Mythical Mind</option><option value="champion">🏆 Word Champion</option><option value="cosmic">🌌 Cosmic Genius</option></select><small id="cosmeticUnlockNote">Win without hints to unlock new avatars and titles!</small>
+        <button id="dailyWordBtn">📅 Play today's word</button><button id="rematchBtn">🤖 AI rematch</button><div id="challengeInfo" class="pillrow"></div>
+      </div>
+      <div class="arcade-card"><strong>👤 Player profile</strong><small>Local profile saved on this device</small>
+        <input id="profileName" maxlength="18" placeholder="Enter player name"><button id="saveProfile">Save profile</button>
+        <div class="pillrow"><span class="pill" id="levelPill">Level 1</span><span class="pill" id="rankPill">Bronze League</span></div>
+      </div>
+      <div class="arcade-card"><strong>✨ XP & rewards</strong><small><span id="xpValue">0</span> XP · <span id="nextLevel">100</span> XP to next level</small><div class="pillrow" id="rewardBadges"><span class="pill">🌱 Rookie</span></div></div>
+
+
+      <div class="arcade-card"><strong>🤝 Friend room</strong><small>Pass-and-play on this device; online play needs a game server.</small><button id="roomBtn">Create room code</button><div id="roomCode" class="arcade-note">No room created</div>
+        <div class="room-join-row"><input id="joinRoomInput" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="6-character code" aria-label="Room code to join"><button id="joinRoomBtn" type="button">Join room</button></div>
+        <div id="joinRoomStatus" class="arcade-note" aria-live="polite">Create a room on this device, then enter its code here to join pass-and-play.</div></div>
+      <div class="arcade-card widecard"><strong>🌈 Style & seasonal events</strong><small>Unlockable visual flair and rotating local event prompts.</small>
+        <div class="pillrow"><button id="themeBtn">Toggle neon tiles</button><button id="eventBtn">Show weekly event</button><button id="soundBtn">Sound: off</button></div><div id="eventText" class="arcade-note">✨ Weekly event: No-Hint Hero — win without hints!</div>
+      </div>
+    </div>
+    <p class="arcade-note">Your profile, XP, and records are stored locally in this browser. Global rankings, live matchmaking, chat, friend invites, spectators, and cross-device accounts require an online backend and are not simulated as real online features here.</p>
+  </section>
+  </aside>
+
+</main>
+<div class="modalback" id="modal">
+  <div class="modal">
+    <h2 id="modalTitle">How to play</h2>
+    <p id="modalText">Guess the hidden five-letter word in six tries. Green means the letter is in the correct spot. Yellow means it is in the word but in another spot. Grey means it is not in the word. You get one hint per game. A hint uses one of your six turns and reveals a letter in its exact position.</p>
+    <button class="action primary" id="closeModal">Got it!</button>
+  </div>
+</div>
+<script src="words.js"></script>
+<script>
+"use strict";
+const ARCADE_KEY="flipit_arcade_v1";
+let arcadeData=(()=>{try{return JSON.parse(localStorage.getItem(ARCADE_KEY))||{};}catch{return {};}})();
+arcadeData={name:arcadeData.name||"Player",xp:arcadeData.xp||0,wins:arcadeData.wins||0,neon:!!arcadeData.neon};
+let activeMode="classic";
+let botCandidates=[], botTurns=0, botSolved=false, botBusy=false;
+function saveArcade(){try{localStorage.setItem(ARCADE_KEY,JSON.stringify(arcadeData));}catch{} renderArcade();}
+function renderArcade(){const level=Math.floor(arcadeData.xp/100)+1;document.getElementById("profileName").value=arcadeData.name;document.getElementById("xpValue").textContent=arcadeData.xp;document.getElementById("levelPill").textContent=`Level ${level}`;document.getElementById("nextLevel").textContent=100-(arcadeData.xp%100);document.getElementById("rankPill").textContent=level>=20?"Champion League":level>=10?"Diamond League":level>=6?"Gold League":level>=3?"Silver League":"Bronze League";document.getElementById("rewardBadges").innerHTML=["🌱 Rookie",...(level>=3?["🥈 Rising Star"]:[]),...(level>=6?["🥇 Word Wizard"]:[]),...(level>=10?["💎 Diamond"]:[])].map(x=>`<span class="pill">${x}</span>`).join("")}
+function awardArcadeWin(){const oldLevel=Math.floor(arcadeData.xp/100)+1;arcadeData.wins++;arcadeData.xp+=(hintStage===0?30:15)*([0,6].includes(new Date().getDay())?2:1);saveArcade();const newLevel=Math.floor(arcadeData.xp/100)+1;if(newLevel>oldLevel){const pill=document.getElementById("levelPill");if(pill){pill.classList.remove("level-up-pop");void pill.offsetWidth;pill.classList.add("level-up-pop");}}}
+
+
+const LEADERBOARD_KEY = "wordle_no_hint_leaderboard_v1";
+function loadLeaderboard() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(LEADERBOARD_KEY) || "{}");
+    return {
+      current: Number.isInteger(saved.current) && saved.current >= 0 ? saved.current : 0,
+      best: Number.isInteger(saved.best) && saved.best >= 0 ? saved.best : 0,
+      wins: Number.isInteger(saved.wins) && saved.wins >= 0 ? saved.wins : 0,
+      games: Number.isInteger(saved.games) && saved.games >= 0 ? saved.games : 0
+    };
+  } catch {
+    return { current: 0, best: 0, wins: 0, games: 0 };
+  }
+}
+let leaderboard = loadLeaderboard();
+function saveLeaderboard() {
+  try { localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(leaderboard)); } catch {}
+  renderLeaderboard();
+}
+function renderLeaderboard() {
+  document.getElementById("currentStreak").textContent = leaderboard.current;
+  document.getElementById("bestStreak").textContent = leaderboard.best;
+  document.getElementById("noHintWins").textContent = leaderboard.wins;
+  document.getElementById("gamesPlayed").textContent = leaderboard.games;
+}
+function recordGameWin() {
+  leaderboard.games++;
+  if (hintStage === 0) {
+    leaderboard.current++;
+    leaderboard.wins++;
+    leaderboard.best = Math.max(leaderboard.best, leaderboard.current);
+  } else {
+    leaderboard.current = 0;
+  }
+  saveLeaderboard();
+  applyProfileStyle();
+}
+function recordGameLoss() {
+  document.body.classList.remove("flipit-victory");document.body.classList.add("flipit-defeat");setTimeout(()=>document.body.classList.remove("flipit-defeat"),500);
+  leaderboard.games++;
+  leaderboard.current = 0;
+  saveLeaderboard();
+}
+
+const ANSWERS = [
+"about","above","actor","acute","admit","adopt","after","again","agent","agree",
+"ahead","alarm","album","alert","alike","alive","allow","alone","along","alter",
+"among","angel","anger","angle","angry","ankle","apart","apple","apply","arena",
+"argue","arise","armor","array","aside","audio","audit","avoid","award","aware",
+"badly","baker","bases","basic","beach","began","begin","being","below","bench",
+"berry","birth","black","blame","blank","blast","blend","bless","blind","block",
+"blood","board","boast","bonus","boost","brain","brake","brand","brave","bread",
+"break","brick","brief","bring","broad","broke","brown","brush","build","bunch",
+"cabin","cable","camel","candy","canoe","carry","catch","cause","chain","chair","charm",
+"chart","chase","cheap","check","cheek","cheer","chess","chest","chief","child",
+"china","choir","claim","class","clean","clear","clerk","click","clock","close",
+"cloud","coach","coast","color","couch","could","count","court","cover","crack",
+"craft","crash","crazy","cream","crime","cross","crowd","crown","curve","cycle",
+"dance","dated","dealt","death","debug","delay","depth","doing","doubt","dozen",
+"draft","drama","dream","dress","drink","drive","drove","eager","early","earth",
+"eight","elect","elite","empty","enemy","enjoy","enter","entry","equal","error",
+"event","every","exact","exist","extra","faith","false","fancy","fault","feast",
+"fence","ferry","fever","field","fifth","fifty","fight","final","first","flame",
+"flash","fleet","floor","flour","focus","force","forth","forty","forum","found",
+"frame","fresh","front","fruit","funny","giant","given","glass","globe","glory",
+"grace","grade","grain","grand","grant","grape","grass","great","green","greet",
+"grief","gross","group","grown","guard","guess","guest","guide","habit","happy",
+"heart","heavy","hello","honey","honor","horse","hotel","house","human","ideal",
+"image","index","inner","input","issue","joint","judge","juice","known","label",
+"labor","large","laser","later","laugh","layer","learn","least","leave","legal",
+"lemon","level","light","limit","local","logic","loose","lucky","lunch","magic",
+"major","maker","march","match","maybe","mayor","media","metal","might","minor",
+"model","money","month","moral","motor","mount","mouse","mouth","movie","music",
+"naive","nerve","never","newly","night","noise","north","noted","novel","nurse",
+"occur","ocean","offer","often","onion","order","other","ought","paint","panel",
+"panic","paper","party","peace","phase","phone","photo","piece","pilot","pitch",
+"place","plain","plane","plant","plate","point","pound","power","press","price",
+"pride","prime","print","prior","prize","proof","proud","prove","queen","quick",
+"quiet","quite","radio","raise","range","rapid","ratio","reach","react","ready",
+"refer","right","rival","river","robot","rough","round","route","royal","rural",
+"scale","scene","scope","score","sense","serve","seven","shade","shake","shall",
+"shape","share","sharp","sheet","shelf","shell","shift","shine","shirt","shock",
+"shoot","short","shown","sight","since","skill","sleep","slice","slide","small",
+"smart","smile","smoke","solid","solve","sorry","sound","south","space","spare",
+"speak","speed","spend","spent","split","sport","staff","stage","stand","start",
+"state","steam","steel","stick","still","stock","stone","stood","store","storm",
+"story","strip","study","stuff","style","sugar","suite","super","sweet","table",
+"taken","taste","teach","teeth","thank","their","theme","there","these","thick",
+"thing","think","third","those","three","throw","tight","times","tired","title",
+"today","topic","total","touch","tough","tower","track","trade","train","treat",
+"trend","trial","tried","truck","truly","trust","truth","twice","under","union",
+"unity","until","upper","upset","urban","usage","usual","valid","value","video",
+"virus","visit","vital","voice","waste","watch","water","wheel","where","which",
+"while","white","whole","whose","woman","women","world","worry","worth","would",
+"write","wrong","wrote","yield","young","youth","zebra"
+];
+const WORD_SET = new Set(
+  GUESS_WORDS.split(/\s+/)
+);
+
+// Extra everyday answer words to keep each round fresh.
+const EXTRA_ANSWERS = `
+about abuse actor adapt admit adult after again agent agree alarm album alert alike alive allow alone alpha alter among angel anger ankle apart apple apply arena argue arise armor arrow aside asset audio avoid award aware
+badge badly baker basic basis beach began begin being below bench birth black blame blank blast blend bless blind block blood board boast bonus boost brain brand brave bread break brick bride brief bring broad broke brown brush build bunch burst buyer cable camel candy carry catch cause chain chair chalk charm chart chase cheap check cheer chess chest chief child chill china choir chunk claim class clean clear clerk click cliff climb clock close cloth cloud coach coast coral couch could count court cover crack craft crash cream crime crisp cross crowd crown curve cycle daily dairy dance dated dealt death delay depth devil diary dirty doing doubt dozen draft drama dream dress drink drive eager early earth eight elbow elder elect elite empty enemy enjoy enter entry equal error essay event every exact exist extra faith false fancy fault feast fence fever fiber field fifth fifty fight final first flame flash fleet flesh float floor flour fluid focus force forest found frame fresh front fruit fully funny giant given glass globe glory grace grade grain grand grant grape grass great green greet grief gross group grown guard guess guest guide habit happy happy harsh heart heavy hello honey honor horse hotel house human humor ideal image imply inbox index inner input issue ivory jelly joint judge juice juicy knock known label labor large laser later laugh layer learn least leave legal lemon level light limit linen liver local logic loose lover lower loyal lucky lunch magic major maker march match maybe mayor medal media mercy metal might minor model money month moral motor mount mouse mouth movie music naive nerve never newly night noble noise north noted novel nurse occur ocean offer often onion opera order other ought paint panel panic paper party peace phase phone photo piano piece pilot pitch place plain plane plant plate point pound power press price pride prime print prior prize proof proud prove queen quick quiet quite radio raise range rapid ratio reach react ready relax reply right rival river robot rough round route royal ruler rural salad scale scene scope score sense serve seven shade shake shall shape share sharp sheet shelf shell shift shine shirt shock shoot short shown sight since skill sleep slice slide small smart smile smoke solid solve sorry sound south space spare speak speed spend spent spice spicy split sport staff stage stand start state steam steel stick still stock stone stood store storm story strip study stuff style sugar suite super sweet table taken taste teach teeth thank their theme there these thick thing think third those three throw tight tired title today topic total touch tough tower track trade train treat trend trial tried truck truly trust truth twice under union unity until upper upset urban usage usual valid value video visit vital voice waste watch water wheel where which while white whole whose woman women world worry worth would write wrong wrote yield young youth zebra`.split(/\s+/);
+ANSWERS.push(...EXTRA_ANSWERS.filter(w => !ANSWERS.includes(w)));
+EXTRA_ANSWERS.forEach(w => WORD_SET.add(w));
+
+const boardEl = document.getElementById("board");
+const keyboardEl = document.getElementById("keyboard");
+const statusEl = document.getElementById("status");
+const hintBtn = document.getElementById("hintBtn");
+let secretWord, previousWord = null, guesses, current, gameOver, hintStage, keyStates, turnsUsed, usedGuesses, guessSinceHint, submitting;
+let gameEpoch = 0;
+let maxTurns=6;
+
+function chooseWord() {
+  let choices = ANSWERS.filter(w => w !== previousWord);
+  if (!choices.length) choices = ANSWERS;
+  const picked = choices[Math.floor(Math.random() * choices.length)];
+  previousWord = picked;
+  return picked.toUpperCase();
+}
+function setStatus(message) { statusEl.textContent = message; }
+function buildBoard() {
+  boardEl.innerHTML = "";
+  for (let r=0;r<6;r++) for (let c=0;c<5;c++) {
+    const tile=document.createElement("div");
+    tile.className="tile"+(r>=maxTurns?" unused":""); tile.id=`tile-${r}-${c}`; tile.setAttribute("role","gridcell");
+    boardEl.appendChild(tile);
+  }
+}
+function buildKeyboard() {
+  keyboardEl.innerHTML="";
+  ["QWERTYUIOP","ASDFGHJKL","ENTERZXCVBNM⌫"].forEach(row=>{
+    const rowEl=document.createElement("div"); rowEl.className="keyrow";
+    const keys=row==="ENTERZXCVBNM⌫"?["ENTER",..."ZXCVBNM","⌫"]:[...row];
+    keys.forEach(k=>{
+      const b=document.createElement("button");
+      b.className="key"+((k==="ENTER"||k==="⌫")?" wide":"");
+      b.textContent=k; b.dataset.key=k;
+      b.addEventListener("click",()=>pressKey(k));
+      rowEl.appendChild(b);
+    });
+    keyboardEl.appendChild(rowEl);
+  });
+}
+function paintCurrentRow() {
+  if (turnsUsed >= maxTurns) return;
+  for (let c = 0; c < 5; c++) {
+    const tile = document.getElementById(`tile-${turnsUsed}-${c}`);
+    tile.textContent = current[c] || "";
+    tile.classList.toggle("filled", !!current[c]);
+  }
+}
+function shakeRow() {
+  const row = turnsUsed;
+  if (row >= 6) return;
+  for (let c = 0; c < 5; c++) {
+    document.getElementById(`tile-${row}-${c}`).classList.add("shake");
+  }
+  setTimeout(() => {
+    for (let c = 0; c < 5; c++) {
+      document.getElementById(`tile-${row}-${c}`).classList.remove("shake");
+    }
+  }, 450);
+}
+function scoreGuess(guess) {
+  const result=Array(5).fill("absent");
+  const remaining=secretWord.split("");
+  for(let i=0;i<5;i++) if(guess[i]===secretWord[i]) {result[i]="correct";remaining[i]=null;}
+  for(let i=0;i<5;i++) if(result[i]!=="correct") {
+    const j=remaining.indexOf(guess[i]);
+    if(j!==-1){result[i]="present";remaining[j]=null;}
+  }
+  return result;
+}
+function updateKeyboard(guess,result) {
+  const rank={absent:1,present:2,correct:3};
+  [...guess].forEach((letter,i)=>{
+    const old=keyStates[letter];
+    if(!old||rank[result[i]]>rank[old]) keyStates[letter]=result[i];
+  });
+  document.querySelectorAll(".key[data-key]").forEach(b=>{
+    const state=keyStates[b.dataset.key];
+    b.classList.remove("correct","present","absent");
+    if(state)b.classList.add(state);
+  });
+}
+function botFeedback(guess, target) {
+  const result=Array(5).fill("absent");
+  const remaining=target.split("");
+  for(let i=0;i<5;i++) if(guess[i]===target[i]){result[i]="correct";remaining[i]=null;}
+  for(let i=0;i<5;i++) if(result[i]!=="correct"){const j=remaining.indexOf(guess[i]);if(j!==-1){result[i]="present";remaining[j]=null;}}
+  return result;
+}
+function updateBotPanel(message) {
+  const card=document.getElementById("botCard");
+  if(card) card.style.display=(activeMode==="ai"||activeMode==="boss")?"block":"none";
+  const status=document.getElementById("botStatus");
+  const botScore=document.getElementById("botScore");
+  const playerScore=document.getElementById("playerScore");
+  if(status) status.textContent=message|| (botSolved?"The bot found the word!":"Bot is thinking...");
+  if(botScore) botScore.textContent=`Bot: ${botTurns} ${botTurns===1?"guess":"guesses"}`;
+  if(playerScore) playerScore.textContent=`You: ${turnsUsed} ${turnsUsed===1?"guess":"guesses"}`;
+}
+async function takeBotTurn(epoch) {
+  if((activeMode!=="ai"&&activeMode!=="boss")||botSolved||botBusy||gameOver)return;
+  botBusy=true;
+  updateBotPanel("🤖 Bot is thinking...");
+  await new Promise(resolve=>setTimeout(resolve,650));
+  if(epoch!==gameEpoch||gameOver){botBusy=false;return;}
+  let botGuess;
+  const difficulty=document.getElementById("aiDifficulty")?.value||"medium";
+  // Difficulty is applied from the bot's very first move, not only later turns.
+  const poolSize=difficulty==="easy"?botCandidates.length:
+    difficulty==="medium"?Math.min(20,botCandidates.length):
+    difficulty==="hard"?Math.min(8,botCandidates.length):
+    Math.min(3,botCandidates.length);
+  const pool=botCandidates.slice(0,Math.max(1,poolSize));
+  botGuess=pool[Math.floor(Math.random()*pool.length)]||botCandidates[0];
+  if(!botGuess){botBusy=false;return;}
+  botTurns++;
+  const result=botFeedback(botGuess,secretWord.toLowerCase());
+  botCandidates=botCandidates.filter(candidate=>botFeedback(botGuess,candidate).join(",")===result.join(","));
+  if(botGuess===secretWord.toLowerCase()) botSolved=true;
+  botBusy=false;
+  extraData.botMatches=(extraData.botMatches||0)+1;saveExtra();
+  updateBotPanel(botSolved?`💥 Bot solved it with “${botGuess.toUpperCase()}”!`: `${aiLine()} Bot guessed ${botGuess.toUpperCase()} · ${botCandidates.length} possible words left. Rival matches: ${extraData.botMatches||0}`);
+}
+
+async function submitGuess() {
+  if (gameOver || submitting || turnsUsed >= maxTurns) return;
+
+  if (current.length !== 5) {
+    setStatus("Enter 5 letters to make a guess.");
+    shakeRow();
+    return;
+  }
+
+  if (!WORD_SET.has(current.toLowerCase())) {
+    setStatus("❌ NOT IN WORD LIST! Try a real five-letter word.");
+    shakeRow();
+    return;
+  }
+
+  if (usedGuesses.has(current)) {
+    setStatus("🔁 You already guessed that word. Try a different one!");
+    shakeRow();
+    return;
+  }
+
+  const guess = current;
+  const submissionEpoch = gameEpoch;
+  submitting = true;
+  usedGuesses.add(guess);
+  guessSinceHint = true;
+  const result = scoreGuess(guess);
+  const row = turnsUsed;
+
+  for (let i = 0; i < 5; i++) {
+    await new Promise(resolve => setTimeout(resolve, 155));
+    if (submissionEpoch !== gameEpoch) return;
+    const tile = document.getElementById(`tile-${row}-${i}`);
+    if(activeMode!=="blind") tile.classList.add("reveal", result[i]);
+  }
+
+  if (submissionEpoch !== gameEpoch) return;
+  guesses.push(guess);
+  if(guess===secretWord) perfectGuesses++;
+  turnsUsed++;
+  if(activeMode!=="blind") updateKeyboard(guess, result);
+  current = "";
+  submitting = false;
+
+  if(activeMode==="ai"||activeMode==="boss") {
+    await takeBotTurn(submissionEpoch);
+    if(submissionEpoch!==gameEpoch)return;
+    updateBotPanel();
+    if(botSolved && guess===secretWord) {
+      gameOver=true; hintBtn.disabled=true; recordGameLoss();
+      setStatus("🤝 It's a tie! You and the bot found the word on the same round.");
+      setTimeout(()=>finishAndRestart("IT'S A TIE! 🤝",`You and the bot both solved ${secretWord}. A new battle is starting!`),650);
+      return;
+    }
+    if(botSolved && guess!==secretWord) {
+      gameOver=true; hintBtn.disabled=true; recordGameLoss();
+      setStatus(`🤖 The bot won! It found ${secretWord}.`);
+      setTimeout(()=>finishAndRestart("THE BOT WINS! 🤖",`The bot solved ${secretWord} in ${botTurns} guesses. Rematch?`),650);
+      return;
+    }
+  }
+
+  if (guess === secretWord && activeMode==="double" && !doubleStage) {
+    doubleStage=true; secretWord=doubleWord2; guesses=[]; current=""; turnsUsed=0; usedGuesses=new Set(); keyStates={}; hintStage=0; guessSinceHint=true; perfectGuesses=0;
+    buildBoard(); buildKeyboard(); hintBtn.disabled=false; setStatus("🔥 FIRST WORD SOLVED! Now crack the second word!");
+    document.getElementById("challengeTitle").textContent="🔥 DOUBLE TROUBLE · WORD 2/2";
+    document.getElementById("challengeStatus").textContent="One word down. One more to go!";
+    return;
+  }
+  if (guess === secretWord && activeMode==="lightning") {
+    recordGameWin(); awardArcadeWin(); awardExtras(); extraData.lightningScore=(extraData.lightningScore||0)+1; extraData.lightningBest=Math.max(extraData.lightningBest||0,extraData.lightningScore); saveExtra();
+    secretWord=chooseWord(); guesses=[]; current=""; turnsUsed=0; usedGuesses=new Set(); keyStates={}; hintStage=0; guessSinceHint=true; perfectGuesses=0;
+    buildBoard(); buildKeyboard(); hintBtn.disabled=false; setStatus(`⚡ WORD SOLVED! ${extraData.lightningScore} words this session — keep going!`); updateChallengePanel(); return;
+  }
+  if (guess === secretWord) {
+    gameOver = true;
+    stopChallengeTimer();
+    recordGameWin();
+    awardArcadeWin();
+    awardExtras();
+    hintBtn.disabled = true;
+    setStatus(activeMode==="ai"?"🏆 You beat the AI bot! Brilliant!":"🎉 Brilliant! You found the word!");
+    celebrate();
+    setTimeout(() => finishAndRestart(
+      activeMode==="ai"?"YOU BEAT THE BOT! 🤖":"YOU GOT IT! 🎉",
+      activeMode==="ai"?`You solved it in ${turnsUsed} guesses before the bot. A new battle is starting!`:`Solved in ${turnsUsed} ${turnsUsed === 1 ? "turn" : "turns"} (hints count). A new game is starting!`
+    ), 650);
+  } else if (turnsUsed === maxTurns) {
+    gameOver = true;
+    stopChallengeTimer();
+    comboWins=0; updateChallengePanel();
+    recordGameLoss();
+    hintBtn.disabled = true;
+    setStatus(`The word was ${secretWord}. Better luck next time!`);
+    setTimeout(() => finishAndRestart(
+      "GAME OVER",
+      `The secret word was ${secretWord}. A new game is starting!`
+    ), 250);
+  } else {
+    if(activeMode==="hacker") {const known=secretWord.split("").filter((ch,i)=>guess[i]===ch).length;setStatus(`💻 HACKER SCAN: ${known} exact letter${known===1?"":"s"} detected. ${maxTurns-turnsUsed} turns left.`);} else if(activeMode==="blind") setStatus(`🙈 No color clues! ${maxTurns-turnsUsed} turns left.`); else setStatus(`Good try! ${maxTurns - turnsUsed} ${maxTurns - turnsUsed === 1 ? "turn" : "turns"} left.`);
+  }
+}
+function playFlipSound(freq=520){try{const btn=document.getElementById("soundBtn");if(btn&&btn.textContent.includes("off"))return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ctx=new C();const osc=ctx.createOscillator(),gain=ctx.createGain();osc.frequency.value=freq;gain.gain.setValueAtTime(.035,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.07);osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+.07);osc.onended=()=>ctx.close();}catch{}}
+function pressKey(key) {
+  if(gameOver || submitting)return;playFlipSound(key==="ENTER"?740:520);
+  if(key==="ENTER"){submitGuess();return;}
+  if(key==="⌫"||key==="BACKSPACE"){current=current.slice(0,-1);paintCurrentRow();return;}
+  if(/^[A-Z]$/.test(key)&&current.length<5){current+=key;paintCurrentRow();}
+}
+async function giveHint() {
+  if (gameOver || submitting || turnsUsed >= maxTurns) return;
+  if (hintStage > 0 && !guessSinceHint) {
+    setStatus("⏳ Make one guess before using another hint.");
+    return;
+  }
+
+  hintStage++;
+  guessSinceHint = false;
+  current = "";
+
+  // A hint spends one turn and removes that row without revealing a letter.
+  const hintRow = turnsUsed;
+  for (let c = 0; c < 5; c++) {
+    const tile = document.getElementById(`tile-${hintRow}-${c}`);
+    if (tile) {
+      tile.textContent = "";
+      tile.classList.remove("filled");
+      tile.classList.add("spent");
+    }
+  }
+  turnsUsed++;
+  if((activeMode==="ai"||activeMode==="boss") && turnsUsed < maxTurns) {
+    const hintEpoch=gameEpoch;
+    await takeBotTurn(hintEpoch);
+    if(hintEpoch!==gameEpoch)return;
+    if(botSolved) {
+      gameOver=true; hintBtn.disabled=true; recordGameLoss();
+      setStatus(`🤖 The bot won! It found ${secretWord}.`);
+      setTimeout(()=>finishAndRestart("THE BOT WINS! 🤖",`The bot solved ${secretWord} in ${botTurns} guesses. Rematch?`),650);
+      return;
+    }
+  }
+  updateBotPanel();
+
+  if (turnsUsed === maxTurns) {
+    gameOver = true;
+    stopChallengeTimer();
+    comboWins=0; updateChallengePanel();
+    recordGameLoss();
+    hintBtn.disabled = true;
+    setStatus("💡 Hint used your final turn. No turns left!");
+    setTimeout(() => finishAndRestart(
+      "OUT OF TURNS",
+      `Your hint used the sixth turn. The secret word was ${secretWord}. A new game is starting!`
+    ), 350);
+    return;
+  }
+
+  const firstLetterIsVowel = "AEIOU".includes(secretWord[0]);
+  setStatus(`💡 Hint used: the first letter is ${firstLetterIsVowel ? "a vowel" : "a consonant"}. Make one guess before your next hint. ${maxTurns - turnsUsed} turns left.`);
+}
+function celebrate() {
+  document.body.classList.remove("flipit-defeat");document.body.classList.add("flipit-victory");setTimeout(()=>document.body.classList.remove("flipit-victory"),2200);
+  const pieces=["🎉","✨","🏆","💚","⭐"];
+  for(let i=0;i<65;i++){
+    const p=document.createElement("div");p.className="confetti";
+    p.textContent=pieces[Math.floor(Math.random()*pieces.length)];
+    p.style.left=Math.random()*100+"vw";
+    p.style.animationDelay=(Math.random()*.8)+"s";
+    p.style.fontSize=(14+Math.random()*15)+"px";
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(),3500);
+  }
+}
+function showModal(title,text){
+  document.getElementById("modalTitle").textContent=title;
+  document.getElementById("modalText").textContent=text;
+  document.getElementById("modal").classList.add("show");
+}
+function finishAndRestart(title, message) {
+  showModal(title, message);
+  setTimeout(() => {
+    document.getElementById("modal").classList.remove("show");
+    dailyMode=false;
+    newGame();
+  }, 2200);
+}
+function newGame() {
+  gameEpoch++;
+  const mode=document.getElementById("modeSelect")?.value||"classic"; activeMode=mode;
+  stopChallengeTimer(); perfectGuesses=0; roundStarted=Date.now();
+  maxTurns=mode==="genius"?4:mode==="impossible"?3:mode==="practice"?6:mode==="speed"?5:mode==="sudden"?1:6;
+  if(mode==="norepeat") {const used=extraData.noRepeatWords||[];const pool=ANSWERS.filter(w=>!used.includes(w));secretWord=(pool.length?pool:ANSWERS)[Math.floor(Math.random()*(pool.length||ANSWERS.length))].toUpperCase();extraData.noRepeatWords=[...used,secretWord.toLowerCase()];saveExtra();} else secretWord = dailyMode?seededWord():chooseWord();
+  if(mode==="bomb") startChallengeTimer(45);
+  if(mode==="lightning") startChallengeTimer(120);
+  if(mode==="boss"){maxTurns=4;}
+  if(mode==="double"){maxTurns=6;doubleStage=false;doubleWord2=chooseWord();}
+  if(mode==="blind"||mode==="hacker") maxTurns=6;
+  if(mode==="mystery"){maxTurns=[3,4,5,6][Math.floor(Math.random()*4)];}
+  if(mode==="reverse") maxTurns=4;
+  botCandidates=typeof ANSWERS!=="undefined"?[...ANSWERS]:[]; botTurns=0; botSolved=false; botBusy=false;
+  guesses = [];
+  current = "";
+  gameOver = false;
+  hintStage = 0;
+  keyStates = {};
+  turnsUsed = 0;
+  usedGuesses = new Set();
+  guessSinceHint = true;
+  submitting = false;
+  hintBtn.disabled = mode==="survival";
+  setStatus(mode==="ai"||mode==="boss"?`🤖 ${mode==="boss"?"BOSS BATTLE":"BOT BATTLE"} · Find the word before the AI does!`:mode==="bomb"?"💣 45 seconds. Solve before the bomb goes off!":mode==="lightning"?"⚡ 2 minutes. Solve as many words as you can!":mode==="double"?"🔥 DOUBLE TROUBLE · Two-part challenge coming up!":mode==="sudden"?"☠️ SUDDEN DEATH · One guess. Make it count!":mode==="norepeat"?"🚫 NO REPEAT · Words you have already seen are excluded!":`${mode.toUpperCase()} MODE · ${maxTurns} turns. You’ve got this! ✨`);
+  updateBotPanel((mode==="ai"||mode==="boss")?`🤖 ${aiLine()} You each get one guess per round.`:"");
+  updateChallengePanel();
+  buildBoard();
+  buildKeyboard();
+}
+document.addEventListener("keydown",e=>{
+  if(!document.getElementById("home").classList.contains("hidden"))return;
+  if(document.getElementById("modal").classList.contains("show"))return;
+  const target=e.target;
+  // Let editable controls receive normal keyboard input (player name / room code).
+  if(target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)))return;
+  if(e.ctrlKey || e.metaKey || e.altKey)return;
+  if(e.key==="Enter" || e.key==="Backspace" || /^[a-zA-Z]$/.test(e.key)) e.preventDefault();
+  if(e.key==="Enter")pressKey("ENTER");
+  else if(e.key==="Backspace")pressKey("BACKSPACE");
+  else if(/^[a-zA-Z]$/.test(e.key))pressKey(e.key.toUpperCase());
+});
+document.getElementById("newBtn").addEventListener("click",newGame);
+hintBtn.addEventListener("click",giveHint);
+document.getElementById("helpBtn").addEventListener("click",()=>showModal("HOW TO PLAY","Guess the hidden five-letter word in six tries. Green = right letter and spot. Yellow = right letter, wrong spot. Grey = letter not in the word. Invalid guesses and repeated guesses do not use a turn. Hints can be used more than once, but you must make one guess between hints. Each hint uses one of your six turns and clears that row. After a hint, make one valid guess before using another. Invalid and repeated guesses do not use a turn. Try to win without hints to build your no-hint streak!"));
+document.getElementById("closeModal").addEventListener("click",()=>document.getElementById("modal").classList.remove("show"));
+document.getElementById("modal").addEventListener("click",e=>{if(e.target.id==="modal")e.currentTarget.classList.remove("show");});
+
+document.getElementById("modeSelect").addEventListener("change",()=>newGame());
+const aiDifficultySelect=document.getElementById("aiDifficulty");
+const difficultyDescriptions={easy:"Easy · more unpredictable guesses",medium:"Medium · balanced opponent",hard:"Hard · narrows choices faster",expert:"Expert · strongest candidate pool"};
+try{
+  const savedDifficulty=localStorage.getItem("flipitAiDifficulty");
+  if(savedDifficulty && ["easy","medium","hard","expert"].includes(savedDifficulty)) aiDifficultySelect.value=savedDifficulty;
+}catch{}
+function updateDifficultyHelp(){
+  const value=aiDifficultySelect.value;
+  const help=document.getElementById("difficultyHelp");
+  if(help) help.textContent=difficultyDescriptions[value]||"Choose the bot's difficulty";
+  try{localStorage.setItem("flipitAiDifficulty",value);}catch{}
+  if(activeMode==="ai"||activeMode==="boss") updateBotPanel("⚙️ Difficulty changed — it will affect the bot's next guess.");
+}
+aiDifficultySelect.addEventListener("change",updateDifficultyHelp);
+updateDifficultyHelp();
+document.getElementById("dailyWordBtn")?.addEventListener("click",playDailyWord);
+document.getElementById("rematchBtn")?.addEventListener("click",()=>{document.getElementById("modeSelect").value="ai";newGame();setStatus("🤖 Rematch! The AI is ready. "+aiLine());});
+for(const id of ["avatarSelect","frameSelect","titleSelect"])document.getElementById(id)?.addEventListener("change",applyProfileStyle);
+
+document.getElementById("saveProfile").addEventListener("click",()=>{arcadeData.name=document.getElementById("profileName").value.trim().slice(0,18)||"Player";saveArcade();setStatus(`Welcome to FlipIt, ${arcadeData.name}! 🎮`)});
+let activeRoomCode="";
+document.getElementById("roomBtn").addEventListener("click",()=>{
+  activeRoomCode=Math.random().toString(36).slice(2,8).toUpperCase();
+  document.getElementById("roomCode").textContent=`Room code: ${activeRoomCode} · Local pass-and-play`;
+  document.getElementById("joinRoomStatus").textContent="Room created! Enter this code below to join on this same device.";
+  document.getElementById("joinRoomInput").value="";
+});
+document.getElementById("joinRoomBtn").addEventListener("click",()=>{
+  const entered=document.getElementById("joinRoomInput").value.trim().toUpperCase();
+  const status=document.getElementById("joinRoomStatus");
+  if(!entered){status.textContent="⚠️ Enter a room code first.";document.getElementById("joinRoomInput").focus();return;}
+  if(!/^[A-Z0-9]{6}$/.test(entered)){status.textContent="⚠️ Room codes must be 6 letters or numbers.";return;}
+  if(!activeRoomCode){status.textContent="⚠️ No room is active on this device. Create a room first.";return;}
+  if(entered!==activeRoomCode){status.textContent="❌ Room code not found. Check the code and try again.";return;}
+  status.textContent=`✅ Joined room ${activeRoomCode}! Pass-and-play is ready on this device.`;
+});
+document.getElementById("joinRoomInput").addEventListener("keydown",e=>{
+  if(e.key==="Enter"){e.preventDefault();document.getElementById("joinRoomBtn").click();}
+});
+document.getElementById("themeBtn").addEventListener("click",()=>{arcadeData.neon=!arcadeData.neon;document.body.classList.toggle("neon-mode",arcadeData.neon);saveArcade()});
+document.getElementById("eventBtn").addEventListener("click",()=>{document.getElementById("eventText").textContent="🎯 Weekly event: Double XP Weekend — wins earn bonus XP!"});
+document.getElementById("soundBtn").addEventListener("click",e=>{const on=e.currentTarget.textContent.includes("off");e.currentTarget.textContent=`Sound: ${on?"on":"off"}`;document.getElementById("eventText").textContent=on?"🔊 Sound preference enabled (browser audio cues are not yet connected).":"🔇 Sound preference disabled."});
+
+// Extra FlipIt modes, personal records and presentation upgrades.
+let challengeTimer=null, challengeSeconds=0, perfectGuesses=0, comboWins=0, roundStarted=0, dailyMode=false, doubleStage=false, doubleWord2="";
+const EXTRA_KEY="flipit_extra_v1";
+let extraData=(()=>{try{return JSON.parse(localStorage.getItem(EXTRA_KEY))||{};}catch{return {};}})();
+function saveExtra(){try{localStorage.setItem(EXTRA_KEY,JSON.stringify(extraData));}catch{}}
+function updateChallengePanel(){const panel=document.getElementById("challengePanel");if(!panel)return;const mode=activeMode;panel.style.display=["bomb","lightning","blind","boss","double","hacker","sudden"].includes(mode)?"block":"none";const names={bomb:"💣 TIME BOMB",lightning:"⚡ LIGHTNING ROUND",blind:"🙈 BLIND FLIP",boss:"👾 BOSS BATTLE",double:"🔥 DOUBLE TROUBLE",hacker:"💻 HACKER MODE",sudden:"☠️ SUDDEN DEATH"};document.getElementById("challengeTitle").textContent=names[mode]||"🎮 Challenge";document.getElementById("perfectReadout").textContent=`⭐ Perfect guesses: ${perfectGuesses}`;document.getElementById("comboReadout").textContent=`🔥 Combo x${comboWins}`;}
+function stopChallengeTimer(){if(challengeTimer){clearInterval(challengeTimer);challengeTimer=null;}}
+function startChallengeTimer(seconds){stopChallengeTimer();challengeSeconds=seconds;const out=document.getElementById("timerReadout");if(out)out.textContent=`⏱️ ${String(Math.floor(seconds/60)).padStart(2,"0")}:${String(seconds%60).padStart(2,"0")}`;challengeTimer=setInterval(()=>{if(gameOver){stopChallengeTimer();return;}challengeSeconds--;if(out)out.textContent=`⏱️ ${String(Math.floor(Math.max(0,challengeSeconds)/60)).padStart(2,"0")}:${String(Math.max(0,challengeSeconds)%60).padStart(2,"0")}`;if(challengeSeconds<=0){stopChallengeTimer();gameOver=true;recordGameLoss();setStatus("💣 TIME! The clock ran out.");finishAndRestart("TIME'S UP! 💣",`The word was ${secretWord}. Try again!`);}},1000);}
+function seededWord(){const d=new Date();const key=`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;let h=0;for(const ch of key)h=(h*31+ch.charCodeAt(0))>>>0;return ANSWERS[h%ANSWERS.length].toUpperCase();}
+function aiLine(){const lines=["🤖 Good luck! Let's see who solves it first.","🧠 I'm thinking... can you beat my next guess?","🎯 Nice try! My turn to think.","⚡ This is a close match!"];return lines[Math.floor(Math.random()*lines.length)];}
+function applyProfileStyle(){
+  const noHintWins=leaderboard?.wins||0;
+  const avatarSelect=document.getElementById("avatarSelect");
+  const avatarUnlocks={"😎":0,"🦊":3,"🐸":5,"🐼":8,"🤖":12,"🐉":20,"🦄":30};
+  if(avatarSelect){
+    [...avatarSelect.options].forEach(o=>{const need=avatarUnlocks[o.value]??0;o.disabled=noHintWins<need;o.textContent=`${o.value} ${o.value==="😎"?"Starter":({"🦊":"Fox","🐸":"Frog","🐼":"Panda","🤖":"Robot","🐉":"Dragon","🦄":"Unicorn"}[o.value]||"Avatar")} (${need} no-hint wins)`;});
+    if(avatarSelect.selectedOptions[0]?.disabled)avatarSelect.value="😎";
+  }
+  const titleSelect=document.getElementById("titleSelect");
+  const titleUnlocks={rookie:0,wizard:5,legend:15,streak:8,brain:12,royal:20,mythic:30,champion:40,cosmic:60};
+  if(titleSelect){
+    [...titleSelect.options].forEach(o=>{const need=titleUnlocks[o.value]??0;o.disabled=noHintWins<need;});
+    if(titleSelect.selectedOptions[0]?.disabled)titleSelect.value="rookie";
+  }
+  const unlockNote=document.getElementById("cosmeticUnlockNote");
+  if(unlockNote)unlockNote.textContent="🏆 Win without hints to unlock more titles and avatars!";
+  const frameSelect=document.getElementById("frameSelect");
+  if(frameSelect){const xp=arcadeData.xp||0;[...frameSelect.options].forEach(o=>{if(o.value==="gold")o.disabled=xp<200;if(o.value==="rainbow")o.disabled=xp<500;if(o.value==="neon")o.disabled=xp<900;});const note=document.getElementById("frameUnlockNote");if(note)note.textContent="🔒 Gold: 200 XP · Rainbow: 500 XP · Neon: 900 XP";}
+  const frame=document.getElementById("frameSelect")?.value||"plain";
+  const profile=document.getElementById("profileName");
+  if(profile){profile.style.borderColor=frame==="gold"?"#eab308":frame==="rainbow"?"#d946ef":frame==="neon"?"#22d3ee":"";profile.style.boxShadow=frame==="neon"?"0 0 12px #22d3ee":frame==="rainbow"?"0 0 12px #d946ef":"none";}
+  document.body.classList.toggle("rainbow-keys",frame==="rainbow");document.body.classList.toggle("gold-frame",frame==="gold");
+  const avatar=avatarSelect?.value||"😎";const name=document.querySelector(".brand-copy h1");
+  if(name){const title=titleSelect?.value||"rookie";const titles={rookie:"Rookie",wizard:"Word Wizard",legend:"Flip Legend",streak:"Streak Master",brain:"Brainiac",royal:"Royal Flipper",mythic:"Mythical Mind",champion:"Word Champion",cosmic:"Cosmic Genius"};name.textContent=`${avatar} FLIPIT · ${titles[title]||"Rookie"}`;}
+  const info=document.getElementById("challengeInfo");if(info)info.textContent=`📅 Daily wins: ${extraData.dailyWins||0} · ⚡ Lightning best: ${extraData.lightningBest||0} · 🤖 AI matches: ${extraData.botMatches||0}`;
+}
+function playDailyWord(){dailyMode=true;document.getElementById("modeSelect").value="classic";newGame();setStatus("📅 DAILY WORD · Everyone gets today's same secret word. Good luck!");}
+function awardExtras(){perfectGuesses=turnsUsed===1?perfectGuesses+1:perfectGuesses;comboWins++;if(turnsUsed>=maxTurns-1){arcadeData.xp+=20;setStatus("🔥 COMEBACK BONUS! +20 XP for winning under pressure!");}if(dailyMode)extraData.dailyWins=(extraData.dailyWins||0)+1;const weekend=[0,6].includes(new Date().getDay());let bonus=turnsUsed===1?25:0;if(weekend)bonus*=2;arcadeData.xp+=bonus;saveArcade();extraData.perfect= (extraData.perfect||0)+(turnsUsed===1?1:0);extraData.combo=comboWins;saveExtra();updateChallengePanel();}
+
+renderArcade();
+renderLeaderboard();
+applyProfileStyle();
+newGame();
+
+// Tap or press any key to skip the intro.
+(function(){
+  const splash=document.getElementById('introSplash');
+  if(!splash)return;
+  let skipped=false;
+  function skip(){
+    if(skipped)return;skipped=true;
+    splash.style.animation='introExit .3s ease forwards';
+    const hm=document.getElementById('home'),app=document.querySelector('main.app');
+    if(hm&&!hm.classList.contains('hidden'))hm.style.animation='gameReveal .3s ease .05s forwards';
+    if(app)app.style.animation='gameReveal .3s ease .05s forwards';
+  }
+  splash.addEventListener('click',skip);
+  splash.style.cursor='pointer';
+})();
+
+// Home screen
+(function(){
+  const home=document.getElementById("home");
+  function refresh(){
+    const level=Math.floor((arcadeData.xp||0)/100)+1;
+    document.getElementById("homeStreak").textContent=leaderboard.current;
+    document.getElementById("homeLevel").textContent=level;
+    document.getElementById("homeWins").textContent=leaderboard.wins;
+    const hour=new Date().getHours();
+    document.getElementById("homeGreet").textContent=`${hour<12?"Good morning":hour<18?"Good afternoon":"Good evening"}, ${arcadeData.name||"Player"}!`;
+  }
+  function show(){refresh();home.style.animation="none";home.style.opacity=1;home.classList.remove("hidden");}
+  function hide(){home.classList.add("hidden");}
+  function start(mode){
+    hide();
+    if(mode==="daily"){playDailyWord();return;}
+    if(mode){document.getElementById("modeSelect").value=mode;newGame();}
+    else if(gameOver||turnsUsed===0)newGame();
+  }
+  document.getElementById("homePlay").addEventListener("click",()=>start(null));
+  home.querySelectorAll("[data-home-mode]").forEach(b=>b.addEventListener("click",()=>start(b.dataset.homeMode)));
+  document.getElementById("homeHow").addEventListener("click",()=>document.getElementById("helpBtn").click());
+  document.getElementById("homeBtn").addEventListener("click",show);
+  home.addEventListener("keydown",e=>{if(e.key==="Escape")hide();});
+  refresh();
+})();
+
+// Light / dark theme
+(function(){
+  const root=document.documentElement;
+  function sync(){
+    const light=root.getAttribute("data-theme")==="light";
+    document.querySelectorAll(".theme-toggle").forEach(b=>{b.textContent=light?"🌙":"☀️";b.setAttribute("aria-label",light?"Switch to dark mode":"Switch to light mode");b.title=b.getAttribute("aria-label");});
+    let m=document.querySelector('meta[name="theme-color"]');
+    if(!m){m=document.createElement("meta");m.name="theme-color";document.head.appendChild(m);}
+    m.content=light?"#f3f5f7":"#111315";
+  }
+  document.addEventListener("click",e=>{
+    if(!e.target.closest(".theme-toggle"))return;
+    const next=root.getAttribute("data-theme")==="light"?"dark":"light";
+    root.setAttribute("data-theme",next);
+    try{localStorage.setItem("flipit_theme",next);}catch{}
+    sync();
+  });
+  sync();
+})();
+</script>
+</body>
+</html>
