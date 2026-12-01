@@ -17,6 +17,8 @@ Deploy this folder to a Node.js host that supports long-running HTTP servers and
 
 Rooms are held in memory and expire after one hour without activity. Restarting the server clears active rooms. This lightweight server is intended for casual private games, not as a hardened public matchmaking service.
 
+Completed online room duels are recorded in the cloud leaderboard. By default, the server writes `flipit-leaderboard.json` beside `server.js`; set `LEADERBOARD_FILE` to a writable persistent-volume path when deploying to a host with an ephemeral filesystem. Scores are recorded by the game server, not accepted from browser submissions. Guest profiles are stored per browser and are not accounts, so they do not sync across devices.
+
 ## Admin dashboard
 
 Set a strong administrator password of at least 16 characters before starting the server:

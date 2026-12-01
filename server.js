@@ -9,9 +9,11 @@ const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || "0.0.0.0";
 const ROOM_TTL_MS = 60 * 60 * 1000;
 const MAX_ROOMS = 500;
+const MAX_LEADERBOARD_PLAYERS = 10_000;
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const PAGE_PATH = path.join(__dirname, "index.html");
 const PAGE = fs.readFileSync(PAGE_PATH);
+const LEADERBOARD_PATH = path.resolve(process.env.LEADERBOARD_FILE || path.join(__dirname, "flipit-leaderboard.json"));
 const ADMIN_PAGE = fs.readFileSync(path.join(__dirname, "admin.html"));
 const ADMIN_CSS = fs.readFileSync(path.join(__dirname, "admin.css"));
 const ADMIN_JS = fs.readFileSync(path.join(__dirname, "admin.js"));
@@ -26,6 +28,8 @@ const WORDS = [...new Set([
 if (!WORDS.length) throw new Error("The word list in index.html is empty.");
 const WORD_SET = new Set(WORDS);
 const rooms = new Map();
+const cloudLeaderboard = loadCloudLeaderboard();
+let cloudLeaderboardQueue = Promise.resolve();
 const allowedOrigin = process.env.ALLOWED_ORIGIN || "*";
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "";
 const ADMIN_SESSION_TTL_MS = 30 * 60 * 1000;
@@ -45,6 +49,128 @@ class HttpError extends Error {
   }
 }
 
+function loadCloudLeaderboard() {
+  let saved;
+  try {
+    saved = JSON.parse(fs.readFileSync(LEADERBOARD_PATH, "utf8"));
+  } catch (error) {
+    if (error.code === "ENOENT") return { version: 1, players: {} };
+    throw new Error(`Could not read cloud leaderboard at ${LEADERBOARD_PATH}: ${error.message}`);
+  }
+  if (!saved || saved.version !== 1 || !saved.players || typeof saved.players !== "object" || Array.isArray(saved.players)) {
+    throw new Error(`Cloud leaderboard at ${LEADERBOARD_PATH} has an invalid format.`);
+  }
+  const players = {};
+  for (const [id, player] of Object.entries(saved.players)) {
+    if (!/^[a-f0-9]{32}$/.test(id) || !player || typeof player.name !== "string") {
+      throw new Error(`Cloud leaderboard at ${LEADERBOARD_PATH} contains an invalid player record.`);
+    }
+    const count = value => Number.isSafeInteger(value) && value >= 0 ? value : 0;
+    players[id] = {
+      name: player.name.trim().slice(0, 18) || "Player",
+      games: count(player.games),
+      wins: count(player.wins),
+      losses: count(player.losses),
+      draws: count(player.draws),
+      currentStreak: count(player.currentStreak),
+      bestStreak: count(player.bestStreak),
+      updatedAt: Number.isSafeInteger(player.updatedAt) ? player.updatedAt : 0
+    };
+  }
+  return { version: 1, players };
+}
+
+async function persistCloudLeaderboard(next) {
+  await fs.promises.mkdir(path.dirname(LEADERBOARD_PATH), { recursive: true });
+  const temporaryPath = `${LEADERBOARD_PATH}.${process.pid}.${crypto.randomBytes(6).toString("hex")}.tmp`;
+  try {
+    await fs.promises.writeFile(temporaryPath, JSON.stringify(next), { encoding: "utf8", mode: 0o600 });
+    await fs.promises.rename(temporaryPath, LEADERBOARD_PATH);
+  } catch (error) {
+    try {
+      await fs.promises.unlink(temporaryPath);
+    } catch (cleanupError) {
+      if (cleanupError.code !== "ENOENT") console.error("Could not remove temporary leaderboard file:", cleanupError);
+    }
+    throw new Error(`Could not save cloud leaderboard: ${error.message}`);
+  }
+}
+
+function publicLeaderboard() {
+  const players = Object.values(cloudLeaderboard.players)
+    .filter(player => player.games > 0)
+    .sort((a, b) => b.wins - a.wins || b.bestStreak - a.bestStreak || b.currentStreak - a.currentStreak || a.name.localeCompare(b.name))
+    .slice(0, 10)
+    .map(player => ({
+      name: player.name,
+      wins: player.wins,
+      losses: player.losses,
+      draws: player.draws,
+      games: player.games,
+      bestStreak: player.bestStreak
+    }));
+  return { players, totalPlayers: Object.keys(cloudLeaderboard.players).length };
+}
+
+async function recordOnlineResult(room) {
+  const draw = !room.winnerId
+    && room.players.length === 2
+    && room.players.every(player => player.guesses.length >= 6);
+  if ((!room.winnerId && !draw) || room.resultsRecorded) return;
+  if (room.resultPromise) return room.resultPromise;
+
+  const update = cloudLeaderboardQueue.then(async () => {
+    if (room.resultsRecorded) return;
+    const updated = JSON.parse(JSON.stringify(cloudLeaderboard));
+    const now = Date.now();
+    for (const player of room.players) {
+      const record = updated.players[player.profileId] || {
+        name: player.name,
+        games: 0,
+        wins: 0,
+        losses: 0,
+        draws: 0,
+        currentStreak: 0,
+        bestStreak: 0,
+        updatedAt: now
+      };
+      record.name = player.name;
+      record.games++;
+      record.updatedAt = now;
+      if (draw) {
+        record.draws++;
+        record.currentStreak = 0;
+      } else if (player.id === room.winnerId) {
+        record.wins++;
+        record.currentStreak++;
+        record.bestStreak = Math.max(record.bestStreak, record.currentStreak);
+      } else {
+        record.losses++;
+        record.currentStreak = 0;
+      }
+      updated.players[player.profileId] = record;
+    }
+    const rankedIds = Object.entries(updated.players)
+      .sort(([, a], [, b]) => b.wins - a.wins || b.bestStreak - a.bestStreak || b.currentStreak - a.currentStreak)
+      .slice(0, MAX_LEADERBOARD_PLAYERS)
+      .map(([id]) => id);
+    updated.players = Object.fromEntries(rankedIds.map(id => [id, updated.players[id]]));
+    await persistCloudLeaderboard(updated);
+    for (const id of Object.keys(cloudLeaderboard.players)) delete cloudLeaderboard.players[id];
+    Object.assign(cloudLeaderboard.players, updated.players);
+    room.resultsRecorded = true;
+  });
+  cloudLeaderboardQueue = update.catch(error => {
+    console.error("Cloud leaderboard update failed:", error);
+  });
+  room.resultPromise = update;
+  try {
+    await room.resultPromise;
+  } finally {
+    room.resultPromise = null;
+  }
+}
+
 function randomCode() {
   let code;
   do {
@@ -57,9 +183,12 @@ function randomWord() {
   return WORDS[crypto.randomInt(WORDS.length)].toUpperCase();
 }
 
-function newPlayer(name) {
+function newPlayer(name, profileId) {
   return {
     id: crypto.randomBytes(24).toString("hex"),
+    profileId: typeof profileId === "string" && /^[a-f0-9]{32}$/.test(profileId)
+      ? profileId
+      : crypto.randomBytes(16).toString("hex"),
     name: String(name || "Player").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 18) || "Player",
     guesses: []
   };
@@ -255,11 +384,12 @@ function snapshot(room, player) {
     started: room.players.length === 2,
     finished,
     ...(finished ? { answer: room.answer } : {}),
-    winnerId: room.winnerId,
+    youWon: room.winnerId === player.id,
     winnerName: winner ? winner.name : "",
     players: room.players.map(candidate => ({
-      id: candidate.id,
       name: candidate.name,
+      isYou: candidate.id === player.id,
+      isWinner: candidate.id === room.winnerId,
       turnsUsed: candidate.guesses.length,
       finished: candidate.guesses.length >= 6 || candidate.id === room.winnerId
     })),
@@ -311,10 +441,10 @@ async function readJson(request) {
   }
 }
 
-function createRoom(name) {
+function createRoom(name, profileId) {
   if (rooms.size >= MAX_ROOMS) throw new HttpError(503, "The room server is full. Try again later.");
   const code = randomCode();
-  const player = newPlayer(name);
+  const player = newPlayer(name, profileId);
   const room = {
     code,
     hostId: player.id,
@@ -331,19 +461,27 @@ function createRoom(name) {
   return { code, playerId: player.id, isHost: true, state: snapshot(room, player) };
 }
 
-function joinRoom(code, name) {
+function joinRoom(code, name, profileId) {
   const room = getRoom(code);
   if (room.players.length >= 2) throw new HttpError(409, "This room already has two players.");
-  const player = newPlayer(name);
+  const player = newPlayer(name, profileId);
+  if (room.players.some(candidate => candidate.profileId === player.profileId)) {
+    throw new HttpError(409, "You cannot join your own room from the same player profile.");
+  }
   room.players.push(player);
   room.updatedAt = Date.now();
   return { code: room.code, playerId: player.id, isHost: false, state: snapshot(room, player) };
 }
 
 async function handleApi(request, response, url) {
+  if (request.method === "GET" && url.pathname === "/api/leaderboard") {
+    sendJson(response, 200, publicLeaderboard());
+    return;
+  }
+
   if (request.method === "POST" && url.pathname === "/api/rooms") {
     const body = await readJson(request);
-    sendJson(response, 201, createRoom(body.name));
+    sendJson(response, 201, createRoom(body.name, body.profileId));
     return;
   }
 
@@ -354,7 +492,7 @@ async function handleApi(request, response, url) {
 
   if (action === "join" && request.method === "POST") {
     const body = await readJson(request);
-    sendJson(response, 200, joinRoom(code, body.name));
+    sendJson(response, 200, joinRoom(code, body.name, body.profileId));
     return;
   }
 
@@ -364,6 +502,7 @@ async function handleApi(request, response, url) {
   const player = getPlayer(room, playerId);
 
   if (!action && request.method === "GET") {
+    await recordOnlineResult(room);
     sendJson(response, 200, snapshot(room, player));
     return;
   }
@@ -381,6 +520,7 @@ async function handleApi(request, response, url) {
     totalGuesses++;
     if (guess.toUpperCase() === room.answer) room.winnerId = player.id;
     room.updatedAt = Date.now();
+    await recordOnlineResult(room);
     sendJson(response, 200, snapshot(room, player));
     return;
   }
@@ -392,9 +532,11 @@ async function handleApi(request, response, url) {
     if (room.players.length !== 2) throw new HttpError(409, "A second player must join before starting a rematch.");
     const roundFinished = Boolean(room.winnerId) || room.players.every(candidate => candidate.guesses.length >= 6);
     if (!roundFinished) throw new HttpError(409, "Finish the current round before starting a rematch.");
+    await recordOnlineResult(room);
     room.answer = randomWord();
     room.winnerId = null;
     room.round++;
+    room.resultsRecorded = false;
     totalRoundsStarted++;
     room.players.forEach(candidate => { candidate.guesses = []; });
     room.updatedAt = Date.now();

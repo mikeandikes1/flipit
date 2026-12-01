@@ -379,7 +379,7 @@ main.app{animation:gameReveal .5s cubic-bezier(.2,.8,.2,1) 2.95s forwards}
     <div class="home-hero">
       <span class="home-kicker">✨ A fresh word every round</span>
       <h2 id="homeTitle">Flip a few letters.<br>Find the word.</h2>
-      <p>Pick a mode, read the clues, and see how many guesses it takes. Your games and personal records stay on this device.</p>
+      <p>Pick a mode, read the clues, and see how many guesses it takes. Personal records stay on this device; completed online duels count toward the cloud leaderboard.</p>
       <div class="home-hero-actions">
         <button class="action primary" id="heroPlayBtn" type="button">▶ Start playing</button>
         <button class="action" id="heroDailyBtn" type="button">📅 Daily word</button>
@@ -426,7 +426,13 @@ main.app{animation:gameReveal .5s cubic-bezier(.2,.8,.2,1) 2.95s forwards}
       <h3>Top players on this device</h3>
       <div id="playerRankList" class="player-rank-list" aria-live="polite"></div>
     </div>
-    <p class="leader-note">Scores are saved in this browser. jsDelivr can distribute a public leaderboard file, but it cannot accept score submissions; a global leaderboard needs a writable backend.</p>
+    <div class="player-leaderboard">
+      <h3>🌎 Global online leaderboard</h3>
+      <p class="leader-note" id="cloudLeaderboardStatus" role="status" aria-live="polite">Loading online scores…</p>
+      <button class="action" id="refreshCloudLeaderboard" type="button">Refresh online scores</button>
+      <div id="cloudLeaderboardList" class="player-rank-list" aria-live="polite"></div>
+    </div>
+    <p class="leader-note">Personal records are stored in this browser. Global scores come only from completed online room duels; guest profiles are browser-specific.</p>
   </section>
 
   <section class="arcade" id="arcadeHub" aria-label="FlipIt arcade hub">
@@ -459,7 +465,7 @@ main.app{animation:gameReveal .5s cubic-bezier(.2,.8,.2,1) 2.95s forwards}
         <div class="pillrow"><button id="themeBtn">Toggle neon tiles</button><button id="eventBtn">Show weekly event</button><button id="soundBtn">Sound: off</button></div><div id="eventText" class="arcade-note">✨ Weekly event: No-Hint Hero — win without hints!</div>
       </div>
     </div>
-    <p class="arcade-note">Your profile and personal records stay in this browser. Online friend rooms use the FlipIt server; global rankings, matchmaking, chat, and cross-device accounts are not included.</p>
+    <p class="arcade-note">Your profile and personal records stay in this browser. Online friend rooms and the global leaderboard use the FlipIt server; guest leaderboard profiles are not synced between devices.</p>
   </section>
 
 </main>
@@ -490,8 +496,25 @@ let arcadeData=(()=>{try{return JSON.parse(localStorage.getItem(ARCADE_KEY))||{}
 arcadeData={name:arcadeData.name||"Player",xp:arcadeData.xp||0,wins:arcadeData.wins||0,neon:!!arcadeData.neon};
 let activeMode="classic";
 const ONLINE_ROOM_KEY="flipit_online_room_v1";
+const CLOUD_PROFILE_KEY="flipit_cloud_profile_v1";
+function createCloudProfileId(){
+  const bytes=new Uint8Array(16);
+  if(window.crypto?.getRandomValues)window.crypto.getRandomValues(bytes);
+  else for(let i=0;i<bytes.length;i++)bytes[i]=Math.floor(Math.random()*256);
+  return [...bytes].map(value=>value.toString(16).padStart(2,"0")).join("");
+}
+function loadCloudProfileId(){
+  try{
+    const saved=localStorage.getItem(CLOUD_PROFILE_KEY);
+    if(saved&&/^[a-f0-9]{32}$/.test(saved))return saved;
+    const created=createCloudProfileId();
+    localStorage.setItem(CLOUD_PROFILE_KEY,created);
+    return created;
+  }catch{return createCloudProfileId();}
+}
+const cloudProfileId=loadCloudProfileId();
 let onlineRoom=(()=>{try{const saved=JSON.parse(localStorage.getItem(ONLINE_ROOM_KEY)||"null");return saved&&typeof saved.code==="string"&&/^[A-Z0-9]{6}$/.test(saved.code)&&typeof saved.playerId==="string"&&typeof saved.apiBase==="string"?{code:saved.code,playerId:saved.playerId,isHost:saved.isHost===true,apiBase:saved.apiBase}:null;}catch{return null;}})();
-let roomPollTimer=null, roomPollBusy=false, lastOnlineSignature="", lastOnlineState=null;
+let roomPollTimer=null, roomPollBusy=false, lastOnlineSignature="", lastOnlineState=null, lastCloudLeaderboardRound="";
 let botCandidates=[], botTurns=0, botSolved=false, botBusy=false;
 function saveArcade(){try{localStorage.setItem(ARCADE_KEY,JSON.stringify(arcadeData));}catch{} renderArcade();}
 function renderArcade(){const level=Math.floor(arcadeData.xp/100)+1;document.getElementById("profileName").value=arcadeData.name;document.getElementById("xpValue").textContent=arcadeData.xp;document.getElementById("levelPill").textContent=`Level ${level}`;document.getElementById("nextLevel").textContent=100-(arcadeData.xp%100);document.getElementById("rankPill").textContent=level>=20?"Champion League":level>=10?"Diamond League":level>=6?"Gold League":level>=3?"Silver League":"Bronze League";document.getElementById("rewardBadges").innerHTML=["🌱 Rookie",...(level>=3?["🥈 Rising Star"]:[]),...(level>=6?["🥇 Word Wizard"]:[]),...(level>=10?["💎 Diamond"]:[])].map(x=>`<span class="pill">${x}</span>`).join("")}
@@ -563,6 +586,33 @@ function renderLeaderboard() {
     const score=document.createElement("span");
     score.className="player-rank-score";
     score.textContent=`${player.wins||0} wins · ${player.noHintWins||0} no-hint`;
+    row.append(place,name,score);
+    list.appendChild(row);
+  });
+}
+function renderCloudLeaderboard(players){
+  const list=document.getElementById("cloudLeaderboardList");
+  if(!list)return;
+  list.replaceChildren();
+  if(!players.length){
+    const empty=document.createElement("p");
+    empty.className="leader-note";
+    empty.textContent="No completed online duels yet. Finish a room match to rank.";
+    list.appendChild(empty);
+    return;
+  }
+  players.forEach((player,index)=>{
+    const row=document.createElement("div");
+    row.className="player-rank-entry";
+    const place=document.createElement("span");
+    place.className="player-rank-position";
+    place.textContent=`#${index+1}`;
+    const name=document.createElement("span");
+    name.className="player-rank-name";
+    name.textContent=player.name;
+    const score=document.createElement("span");
+    score.className="player-rank-score";
+    score.textContent=`${player.wins}W · ${player.losses}L · ${player.draws}D · ${player.bestStreak} best streak`;
     row.append(place,name,score);
     list.appendChild(row);
   });
@@ -1086,6 +1136,19 @@ async function roomApi(path,options={},base=onlineRoom?.apiBase||getRoomApiBase(
   if(!response.ok)throw new Error(payload.error||`Room server returned HTTP ${response.status}.`);
   return payload;
 }
+async function loadCloudLeaderboard(){
+  const status=document.getElementById("cloudLeaderboardStatus");
+  if(!status)return;
+  try{
+    const result=await roomApi("/leaderboard",{},getRoomApiBase());
+    if(!Array.isArray(result.players))throw new Error("The room server returned invalid leaderboard data.");
+    renderCloudLeaderboard(result.players);
+    status.textContent=`Top ${result.players.length} of ${result.totalPlayers} guest profiles · online results only.`;
+  }catch(error){
+    status.textContent=`Cloud leaderboard unavailable: ${error.message}`;
+  }
+}
+document.getElementById("refreshCloudLeaderboard").addEventListener("click",loadCloudLeaderboard);
 function saveOnlineRoom(){
   try{localStorage.setItem(ONLINE_ROOM_KEY,JSON.stringify(onlineRoom));}catch{}
 }
@@ -1130,8 +1193,15 @@ function renderOnlineBoard(state){
 function applyOnlineState(state){
   if(!state||!state.you||!Array.isArray(state.you.guesses))throw new Error("Room server sent incomplete game state.");
   lastOnlineState=state;
+  if(state.finished){
+    const resultKey=`${state.code}:${state.round}`;
+    if(lastCloudLeaderboardRound!==resultKey){
+      lastCloudLeaderboardRound=resultKey;
+      loadCloudLeaderboard();
+    }
+  }
   renderOnlineBoard(state);
-  gameOver=!state.started||Boolean(state.winnerId)||state.you.turnsUsed>=6;
+  gameOver=!state.started||state.finished||state.you.turnsUsed>=6;
   hintBtn.disabled=true;
   const panel=document.getElementById("onlineGamePanel");
   panel.style.display=activeMode==="online"?"block":"none";
@@ -1141,15 +1211,15 @@ function applyOnlineState(state){
   state.players.forEach(player=>{
     const row=document.createElement("span");
     row.className="pill";
-    const result=player.id===onlineRoom.playerId?"You":player.name;
-    const progress=player.id===state.winnerId?"Winner":player.finished?"No guesses left":`${player.turnsUsed}/6 guesses`;
+    const result=player.isYou?"You":player.name;
+    const progress=player.isWinner?"Winner":player.finished?"No guesses left":`${player.turnsUsed}/6 guesses`;
     row.textContent=`${result} · ${progress}`;
     players.appendChild(row);
   });
   if(state.finished){
     document.getElementById("newBtn").textContent=onlineRoom.isHost?"↻ Start rematch":"↩ Back home";
-    if(state.winnerId===onlineRoom.playerId)setStatus(`🏆 You solved it first! The word was ${state.answer}.`);
-    else if(state.winnerId)setStatus(`🤝 ${state.winnerName} solved it first. The word was ${state.answer}.`);
+    if(state.youWon)setStatus(`🏆 You solved it first! The word was ${state.answer}.`);
+    else if(state.winnerName)setStatus(`🤝 ${state.winnerName} solved it first. The word was ${state.answer}.`);
     else setStatus(`🤝 Both players used all six guesses. The word was ${state.answer}.`);
   }else{
     document.getElementById("newBtn").textContent="↩ Room home";
@@ -1238,7 +1308,7 @@ if(onlineRoom){
   document.getElementById("roomCode").textContent=`Room code: ${onlineRoom.code} · Reconnecting`;
   document.getElementById("joinRoomStatus").textContent="Reconnecting to your previous room…";
 }
-document.getElementById("roomServerInput").addEventListener("change",e=>{try{localStorage.setItem(ROOM_SERVER_KEY,e.currentTarget.value.trim());}catch{}});
+document.getElementById("roomServerInput").addEventListener("change",e=>{try{localStorage.setItem(ROOM_SERVER_KEY,e.currentTarget.value.trim());}catch{}loadCloudLeaderboard();});
 document.getElementById("roomBtn").addEventListener("click",async()=>{
   const button=document.getElementById("roomBtn");
   const status=document.getElementById("joinRoomStatus");
@@ -1246,7 +1316,7 @@ document.getElementById("roomBtn").addEventListener("click",async()=>{
   status.textContent="Connecting to the room server…";
   try{
     const base=getRoomApiBase();
-    const result=await roomApi("/rooms",{method:"POST",body:{name:document.getElementById("profileName").value.trim()||"Player"}},base);
+    const result=await roomApi("/rooms",{method:"POST",body:{name:document.getElementById("profileName").value.trim()||"Player",profileId:cloudProfileId}},base);
     enterOnlineRoom(result,base);
   }catch(error){status.textContent=`⚠️ Could not create room: ${error.message}`;}
   finally{button.disabled=false;}
@@ -1272,7 +1342,7 @@ document.getElementById("joinRoomBtn").addEventListener("click",async()=>{
   status.textContent="Joining the room…";
   try{
     const base=getRoomApiBase();
-    const result=await roomApi(`/rooms/${encodeURIComponent(entered)}/join`,{method:"POST",body:{name:document.getElementById("profileName").value.trim()||"Player"}},base);
+    const result=await roomApi(`/rooms/${encodeURIComponent(entered)}/join`,{method:"POST",body:{name:document.getElementById("profileName").value.trim()||"Player",profileId:cloudProfileId}},base);
     enterOnlineRoom(result,base);
   }catch(error){status.textContent=`⚠️ Could not join room: ${error.message}`;}
   finally{button.disabled=false;}
@@ -1323,6 +1393,7 @@ function applyProfileStyle(){
 function playDailyWord(){switchToGame("classic",true);setStatus("📅 DAILY WORD · Everyone gets today's same secret word. Good luck!");}
 function awardExtras(){perfectGuesses=turnsUsed===1?perfectGuesses+1:perfectGuesses;comboWins++;if(turnsUsed>=maxTurns-1){arcadeData.xp+=20;setStatus("🔥 COMEBACK BONUS! +20 XP for winning under pressure!");}if(dailyMode)extraData.dailyWins=(extraData.dailyWins||0)+1;const weekend=[0,6].includes(new Date().getDay());let bonus=turnsUsed===1?25:0;if(weekend)bonus*=2;arcadeData.xp+=bonus;saveArcade();extraData.perfect= (extraData.perfect||0)+(turnsUsed===1?1:0);extraData.combo=comboWins;saveExtra();updateChallengePanel();}
 
+loadCloudLeaderboard();
 renderArcade();
 renderLeaderboard();
 applyProfileStyle();
