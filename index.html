@@ -70,7 +70,7 @@ h1{font-size:clamp(25px,6vw,34px);letter-spacing:5px;margin:0;font-weight:900}
   position:fixed;inset:0;z-index:9999;isolation:isolate;overflow:hidden;
   display:grid;place-items:center;background:#020304;color:#efffea;
   opacity:1;transform:scale(1);
-  animation:introExit .92s cubic-bezier(.72,0,.18,1) 8s forwards;
+  animation:introExit .55s cubic-bezier(.72,0,.18,1) 4.15s forwards;
 }
 #introSplash:before{
   content:"";position:absolute;inset:-30%;z-index:-4;pointer-events:none;
@@ -79,7 +79,7 @@ h1{font-size:clamp(25px,6vw,34px);letter-spacing:5px;margin:0;font-weight:900}
     radial-gradient(ellipse at 18% 68%,rgba(255,190,22,.18),transparent 28%),
     radial-gradient(ellipse at 84% 22%,rgba(54,255,119,.18),transparent 30%),
     radial-gradient(ellipse at 50% 100%,rgba(39,84,48,.2),transparent 44%);
-  opacity:0;transform:scale(.86);animation:nebulaWake 1.7s ease .3s forwards,nebulaDrift 6s ease-in-out 2s infinite alternate;
+  opacity:0;transform:scale(.86);animation:nebulaWake 1.15s ease .15s forwards;
 }
 #introSplash:after{
   content:"";position:absolute;inset:0;z-index:8;pointer-events:none;
@@ -97,12 +97,13 @@ h1{font-size:clamp(25px,6vw,34px);letter-spacing:5px;margin:0;font-weight:900}
   background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.004));
   box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 15px 36px rgba(0,0,0,.27);
   opacity:0;transform:translateY(45px) scale(.78) rotateX(45deg) rotate(-7deg);
-  animation:tileMaterialize .78s cubic-bezier(.16,.84,.22,1) forwards,tileGlow 2.4s ease-in-out 2s infinite alternate;
+  animation:tileMaterialize .58s cubic-bezier(.16,.84,.22,1) forwards;
 }
 .intro-pattern i:nth-child(5n){border-color:rgba(64,255,91,.3);background:linear-gradient(145deg,rgba(43,255,88,.17),rgba(43,255,88,.012));}
 .intro-pattern i:nth-child(7n){border-color:rgba(255,199,36,.3);background:linear-gradient(145deg,rgba(255,195,32,.16),rgba(255,195,32,.012));}
 .intro-pattern i:nth-child(1){animation-delay:.12s,2s}.intro-pattern i:nth-child(2){animation-delay:.18s,2.1s}.intro-pattern i:nth-child(3){animation-delay:.24s,2.2s}.intro-pattern i:nth-child(4){animation-delay:.3s,2.3s}.intro-pattern i:nth-child(5){animation-delay:.36s,2.4s}.intro-pattern i:nth-child(6){animation-delay:.42s,2.5s}.intro-pattern i:nth-child(7){animation-delay:.48s,2.6s}
 .intro-pattern i:nth-child(8){animation-delay:.2s,2.1s}.intro-pattern i:nth-child(9){animation-delay:.26s,2.2s}.intro-pattern i:nth-child(10){animation-delay:.32s,2.3s}.intro-pattern i:nth-child(11){animation-delay:.38s,2.4s}.intro-pattern i:nth-child(12){animation-delay:.44s,2.5s}.intro-pattern i:nth-child(n+13){animation-delay:.54s,2.65s}
+.intro-pattern i:nth-child(n+21){display:none}
 .intro-kicker{
   position:absolute;top:clamp(24px,6vh,58px);left:16px;right:16px;z-index:6;text-align:center;
   color:rgba(224,255,224,.72);font-size:clamp(9px,1.8vw,11px);font-weight:900;
@@ -127,7 +128,7 @@ h1{font-size:clamp(25px,6vw,34px);letter-spacing:5px;margin:0;font-weight:900}
   opacity:0;transform:rotate(-13deg) scale(.48);animation:orbitIgnite 1.2s cubic-bezier(.16,.8,.2,1) 1.45s forwards,orbitSpin 16s linear 2.7s infinite;
 }
 .intro-rings{position:absolute;z-index:1;left:50%;top:50%;transform:translate(-50%,-50%);width:min(105vw,980px);aspect-ratio:1.9;display:grid;place-items:center;opacity:0;animation:ringsAppear .8s ease 2.35s forwards}
-.intro-rings i{position:absolute;inset:8%;border:1px solid rgba(108,255,102,.38);border-radius:50%;box-shadow:0 0 16px rgba(78,255,89,.13),inset 0 0 16px rgba(78,255,89,.06);animation:ringThrob 2s ease-in-out infinite alternate}
+.intro-rings i{position:absolute;inset:8%;border:1px solid rgba(108,255,102,.38);border-radius:50%;box-shadow:0 0 16px rgba(78,255,89,.13),inset 0 0 16px rgba(78,255,89,.06);animation:ringThrob 1s ease-in-out 1 alternate}
 .intro-rings i:nth-child(2){inset:1%;border-color:rgba(255,211,61,.28);transform:rotate(-11deg);animation-delay:.25s}
 .intro-rings i:nth-child(3){inset:16%;border-color:rgba(255,255,255,.16);transform:rotate(9deg);animation-delay:.5s}
 .intro-logo{
@@ -136,7 +137,7 @@ h1{font-size:clamp(25px,6vw,34px);letter-spacing:5px;margin:0;font-weight:900}
   animation:logoLaunch 1.92s cubic-bezier(.13,.88,.19,1) 1.02s forwards;will-change:transform,opacity;
   filter:drop-shadow(0 0 20px rgba(52,255,68,.28)) drop-shadow(0 18px 42px rgba(0,0,0,.68));
 }
-.intro-logo img{display:block;width:100%;height:auto;max-height:76vh;object-fit:contain;animation:logoAlive 2s ease-in-out 3.05s infinite alternate}
+.intro-logo img{display:block;width:100%;height:auto;max-height:76vh;object-fit:contain;animation:logoAlive .7s ease-in-out 2.65s 1 alternate}
 .intro-logo:after{
   content:"";position:absolute;top:-35%;bottom:-35%;left:-35%;width:23%;pointer-events:none;
   background:linear-gradient(90deg,transparent,rgba(255,255,255,.78),rgba(255,255,255,.18),transparent);
@@ -151,7 +152,7 @@ h1{font-size:clamp(25px,6vw,34px);letter-spacing:5px;margin:0;font-weight:900}
   animation:flareSlash 1.2s cubic-bezier(.2,.75,.15,1) 2.75s forwards;
 }
 .intro-sparks{position:absolute;inset:0;z-index:6;overflow:hidden;pointer-events:none}
-.intro-sparks i{position:absolute;width:5px;height:5px;border-radius:50%;background:#eaffae;box-shadow:0 0 9px 3px rgba(103,255,94,.85),0 0 22px rgba(103,255,94,.5);opacity:0;animation:sparkDrift 2.4s ease-in-out infinite}
+.intro-sparks i{position:absolute;width:5px;height:5px;border-radius:50%;background:#eaffae;box-shadow:0 0 9px 3px rgba(103,255,94,.85),0 0 22px rgba(103,255,94,.5);opacity:0;animation:sparkDrift 1.25s ease-in-out 1}
 .intro-sparks i:nth-child(1){left:9%;top:33%;animation-delay:1.8s}.intro-sparks i:nth-child(2){left:88%;top:27%;animation-delay:2.1s}.intro-sparks i:nth-child(3){left:18%;top:75%;animation-delay:2.3s}.intro-sparks i:nth-child(4){left:80%;top:69%;animation-delay:1.95s}.intro-sparks i:nth-child(5){left:50%;top:13%;animation-delay:2.5s}.intro-sparks i:nth-child(6){left:6%;top:55%;animation-delay:2.8s}.intro-sparks i:nth-child(7){left:94%;top:50%;animation-delay:2.35s}.intro-sparks i:nth-child(8){left:38%;top:88%;animation-delay:2.95s}.intro-sparks i:nth-child(n+9){width:3px;height:3px;animation-delay:3.2s}
 .intro-sparks i:nth-child(9){left:28%;top:20%}.intro-sparks i:nth-child(10){left:72%;top:18%}.intro-sparks i:nth-child(11){left:14%;top:58%}.intro-sparks i:nth-child(12){left:85%;top:78%}.intro-sparks i:nth-child(13){left:61%;top:85%}.intro-sparks i:nth-child(14){left:43%;top:10%}
 .intro-loading-wrap{
@@ -160,11 +161,11 @@ h1{font-size:clamp(25px,6vw,34px);letter-spacing:5px;margin:0;font-weight:900}
   animation:loadingDock .72s cubic-bezier(.2,.8,.2,1) .7s forwards;
 }
 .intro-loadline{width:min(270px,68vw);display:flex;justify-content:space-between;align-items:center;gap:14px}
-#introLoading{color:#eaffdf;font-size:clamp(11px,2.8vw,14px);font-weight:950;letter-spacing:.4em;text-indent:.4em;text-shadow:0 0 10px rgba(82,255,89,.95),0 0 25px rgba(82,255,89,.62);animation:loadingGlow 1.1s ease-in-out infinite alternate}
+#introLoading{color:#eaffdf;font-size:clamp(11px,2.8vw,14px);font-weight:950;letter-spacing:.4em;text-indent:.4em;text-shadow:0 0 10px rgba(82,255,89,.95),0 0 25px rgba(82,255,89,.62);animation:loadingGlow .8s ease-in-out 1 alternate}
 #introPercent{color:rgba(232,255,227,.8);font-size:10px;font-weight:850;letter-spacing:.12em;font-variant-numeric:tabular-nums;text-shadow:0 0 10px rgba(82,255,89,.35)}
 .intro-progress{width:min(270px,68vw);height:5px;border-radius:9px;background:rgba(213,236,215,.14);overflow:hidden;box-shadow:0 0 16px rgba(74,255,86,.16),0 0 0 1px rgba(255,255,255,.05)}
 .intro-progress span{position:relative;display:block;width:100%;height:100%;border-radius:inherit;transform:scaleX(0);transform-origin:left center;background:linear-gradient(90deg,#ffc928,#b8ff43,#42ff67);box-shadow:0 0 15px rgba(101,255,79,.98)}
-.intro-progress span:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent,rgba(255,255,255,.85),transparent);transform:translateX(-100%);animation:progressShimmer 1.4s ease-in-out 1s infinite}
+.intro-progress span:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent,rgba(255,255,255,.85),transparent);transform:translateX(-100%);animation:progressShimmer 1s ease-in-out 1s 1}
 .intro-caption{font-size:9px;font-weight:850;letter-spacing:.27em;color:rgba(209,226,211,.64);text-indent:.27em;min-height:12px}
 .intro-credit{margin-top:2px;color:rgba(220,240,222,.48);font-size:8px;font-weight:750;letter-spacing:.2em;text-transform:uppercase;text-indent:.2em}
 @keyframes nebulaWake{to{opacity:1;transform:scale(1)}}
@@ -197,8 +198,8 @@ h1{font-size:clamp(25px,6vw,34px);letter-spacing:5px;margin:0;font-weight:900}
 @keyframes scanSweep{0%{opacity:0;transform:translateY(-50%) scaleX(.05) rotate(-7deg)}25%{opacity:1}100%{opacity:0;transform:translateY(-50%) scaleX(1.4) rotate(-7deg)}}
 @keyframes progressShimmer{to{transform:translateX(110%)}}
 @keyframes loadingGlow{from{opacity:.72;filter:brightness(.92)}to{opacity:1;filter:brightness(1.34)}}
-@keyframes introExit{to{opacity:0;visibility:hidden;pointer-events:none;transform:scale(1.045);filter:blur(5px)}}
-main.app{opacity:0;animation:gameReveal .78s cubic-bezier(.2,.8,.2,1) 8.05s forwards}
+@keyframes introExit{to{opacity:0;visibility:hidden;pointer-events:none;transform:scale(1.02)}}
+main.app{opacity:0;animation:gameReveal .55s cubic-bezier(.2,.8,.2,1) 4.2s forwards}
 @keyframes gameReveal{to{opacity:1}}
 @media(max-width:480px){
   .intro-logo{width:98vw;max-height:66vh}.intro-logo img{max-height:66vh}
@@ -218,7 +219,13 @@ main.app{opacity:0;animation:gameReveal .78s cubic-bezier(.2,.8,.2,1) 8.05s forw
 
 /* FlipIt arcade expansion */
 .arcade{margin:18px auto 0;padding:16px;background:linear-gradient(145deg,#202831,#171b20);border:1px solid #48515c;border-radius:16px;max-width:520px}
-.arcade h2{font-size:17px;margin:0 0 12px}.arcade-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.arcade h2{font-size:17px;margin:0 0 12px}/* Compact arcade layout: let each card take only its own height so later cards rise up. */
+.arcade-grid{display:block;columns:2;column-gap:9px;column-fill:balance}
+.arcade-grid>.arcade-card{display:inline-block;vertical-align:top;width:100%;box-sizing:border-box;break-inside:avoid;margin:0 0 9px;}
+.arcade-grid>.arcade-card.widecard{column-span:all;display:block;width:100%;}
+.arcade{margin-top:12px;padding:13px}
+.leaderboard{margin-top:12px}
+@media(max-width:390px){.arcade-grid{columns:1}}
 .arcade-card{background:#11161b;border:1px solid #39434e;border-radius:12px;padding:11px;min-width:0}
 .arcade-card strong{display:block;font-size:13px;margin-bottom:5px}.arcade-card small{color:var(--muted);font-size:11px}
 .arcade select,.arcade input{width:100%;margin-top:7px;background:#252d35;color:white;border:1px solid #53606d;border-radius:8px;padding:9px;font:inherit;min-width:0;cursor:pointer}.arcade select:focus,.arcade input:focus{outline:2px solid #66e68a;outline-offset:2px}.arcade #difficultyHelp{display:block;margin-top:5px}
@@ -244,107 +251,97 @@ body.gold-frame .tile.correct{background:linear-gradient(135deg,#facc15,#a16207)
 .room-join-row input{flex:1;min-width:180px;max-width:100%;box-sizing:border-box}
 #joinRoomInput{text-transform:uppercase}
 
-/* Refreshed responsive light-first layout */
-:root{
+/* FlipIt appearance themes */
+body.light-mode{
   color-scheme:light;
-  --bg:#f4f7fb;--panel:#fff;--line:#e1e7ef;--text:#172033;--muted:#667085;
-  --green:#2d9a64;--yellow:#d6a52c;--gray:#929baa;--accent:#5a59e8;
-  --shadow:0 12px 32px rgba(27,39,66,.08);
+  --bg:#f2f5f8;--panel:#ffffff;--line:#d5dce4;--text:#202833;--muted:#647181;
+  background:radial-gradient(ellipse at top,#ffffff 0%,#edf2f6 62%,#e7edf3 100%);
+  color:var(--text);
 }
-:root[data-theme="dark"]{
-  color-scheme:dark;
-  --bg:#111827;--panel:#1b2433;--line:#303d50;--text:#edf3ff;--muted:#a9b5c8;
-  --green:#398b5c;--yellow:#b5962e;--gray:#596477;--accent:#9a91ff;
-  --shadow:0 12px 32px rgba(0,0,0,.2);
-}
-body{display:block;min-height:100vh;background:radial-gradient(ellipse at 50% -18%,#e7eaff 0%,var(--bg) 58%);color:var(--text);transition:background .2s,color .2s}
-:root[data-theme="dark"] body{background:radial-gradient(ellipse at 50% -18%,#263349 0%,var(--bg) 58%)}
-.app{width:min(100%,1080px);margin:0 auto;padding:24px clamp(16px,4vw,36px) 48px}
-header{position:relative;border:0;border-bottom:1px solid var(--line);padding:4px 0 18px}
-.brand-copy h1{font-size:clamp(22px,3vw,30px);letter-spacing:1.5px}
-.sub{letter-spacing:1.2px}
-.top-nav{display:flex;align-items:center;gap:8px;margin-left:auto}
-.top-nav button,.iconbtn{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:11px;padding:9px 13px;font:inherit;font-weight:750;cursor:pointer;box-shadow:0 2px 6px rgba(27,39,66,.04)}
-.top-nav button[aria-current="page"]{background:var(--accent);border-color:var(--accent);color:#fff}
-.home-screen{padding:26px 0 8px}
-.home-hero{position:relative;overflow:hidden;padding:clamp(24px,5vw,48px);border:1px solid #dfe3ff;border-radius:26px;background:linear-gradient(125deg,#fff 5%,#f0f1ff 62%,#e7f7ef);box-shadow:var(--shadow)}
-:root[data-theme="dark"] .home-hero{border-color:var(--line);background:linear-gradient(125deg,#1b2433,#28294c 62%,#19362d)}
-.home-kicker{display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border-radius:99px;background:#ececff;color:#4d4bd0;font-size:11px;font-weight:850;letter-spacing:.1em;text-transform:uppercase}
-:root[data-theme="dark"] .home-kicker{background:#36345f;color:#c7c3ff}
-.home-hero h2{max-width:650px;margin:17px 0 10px;font-size:clamp(32px,6vw,58px);line-height:1.02;letter-spacing:-.045em}
-.home-hero p{max-width:560px;color:var(--muted);font-size:16px;line-height:1.6;margin:0}
-.home-hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
-.home-hero .action{padding:12px 18px}
-.home-hero .action.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-.home-section{margin:28px 0}
-.home-section-heading{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:0 0 13px}
-.home-section-heading h2{font-size:20px;margin:0}
-.home-section-heading p{font-size:12px;color:var(--muted);margin:0}
-.mode-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.mode-card{min-height:138px;text-align:left;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:17px;color:var(--text);cursor:pointer;box-shadow:0 4px 14px rgba(27,39,66,.04);transition:transform .15s,border-color .15s,box-shadow .15s}
-.mode-card:hover,.mode-card:focus-visible{transform:translateY(-2px);border-color:var(--accent);box-shadow:var(--shadow);outline:none}
-.mode-card .mode-icon{display:block;font-size:23px;margin-bottom:12px}
-.mode-card strong,.mode-card small{display:block}
-.mode-card strong{font-size:14px}
-.mode-card small{color:var(--muted);line-height:1.45;margin-top:5px}
-#gameScreen{max-width:660px;margin:22px auto 0;padding:20px clamp(12px,3vw,28px);border:1px solid var(--line);border-radius:22px;background:var(--panel);box-shadow:var(--shadow)}
-body:not(.playing) #gameScreen{display:none}
-body.playing #homeScreen,body.playing #leaderboard,body.playing #arcadeHub{display:none}
-body.playing #gameScreen{display:block}
-.status{min-height:44px}
-.board{grid-template-columns:repeat(5,min(14vw,62px));gap:8px;margin:14px auto 22px}
-.tile{width:min(14vw,62px);height:min(14vw,62px);background:var(--panel);border-color:#d6dce6;color:var(--text)}
-:root[data-theme="dark"] .tile{border-color:#465368;background:#182131}
-.key{background:#e2e7ef;color:#263247;box-shadow:0 3px 0 #c4ccd8}
-:root[data-theme="dark"] .key{background:#424e62;color:#fff;box-shadow:0 3px 0 #2b3546}
-.key.absent{background:#c9ced7;color:#fff}
-:root[data-theme="dark"] .key.absent{background:#3e444b;color:#c4c9d0}
-.actions .action.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-.leaderboard,.arcade{max-width:none;margin:28px 0 0;background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:20px}
-.leaderboard h2,.arcade h2{font-size:20px;letter-spacing:0;margin:0 0 14px}
-.leader-stats div{background:var(--bg)}
-.leader-stats strong{color:var(--text)}
-.leader-stats span{color:var(--muted)}
-.player-leaderboard{margin-top:20px;text-align:left}
-.player-leaderboard h3{margin:0 0 9px;font-size:14px}
-.player-rank-list{display:grid;gap:7px}
-.player-rank-entry{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
-.player-rank-position{font-size:13px;font-weight:900;color:var(--accent)}
-.player-rank-name{min-width:0;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.player-rank-score{font-size:11px;color:var(--muted);text-align:right}
-#onlineGamePanel{display:none;margin:0 auto 14px;max-width:520px;width:100%;text-align:left}
-#onlinePlayers{display:grid;gap:6px;margin-top:8px}
-#onlinePlayers .pill{display:flex;justify-content:space-between}
-.leader-note{line-height:1.5}
-.arcade{background:var(--panel)}
-.arcade-grid{gap:12px}
-.arcade-card{background:var(--bg);border-color:var(--line);border-radius:14px;padding:14px}
-.arcade select,.arcade input{background:var(--panel);color:var(--text);border-color:var(--line)}
-.arcade button{background:#ececff;color:#4442c8;border-color:#d5d4ff}
-:root[data-theme="dark"] .arcade button{background:#36345f;color:#d5d2ff;border-color:#55518d}
-.pill{background:#ececff;color:#4c4a75}
-:root[data-theme="dark"] .pill{background:#30394a;color:#e8edf2}
-.modal{background:var(--panel);color:var(--text);box-shadow:var(--shadow)}
-.room-join-row{align-items:stretch}
-.app footer{padding-top:24px;color:var(--muted);text-align:center;font-size:11px}
-@media(max-width:760px){.mode-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:540px){
-  .app{padding-top:14px}header{flex-wrap:wrap}.brand-copy{flex:1 1 auto}.top-nav{order:3;width:100%;justify-content:center;gap:7px}.top-nav button{padding:8px 12px;font-size:12px}
-  .home-hero{border-radius:20px}.mode-card{min-height:126px;padding:13px}
-  .player-rank-entry{grid-template-columns:26px minmax(0,1fr);}.player-rank-score{grid-column:2;text-align:left}
-  #gameScreen{padding:14px 10px}
-}
-@media(prefers-reduced-motion:reduce){
-  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
-}
-#introSplash{animation:introExit .35s cubic-bezier(.72,0,.18,1) 2.7s forwards}
-main.app{animation:gameReveal .5s cubic-bezier(.2,.8,.2,1) 2.95s forwards}
-@media(prefers-reduced-motion:reduce){
-  #introSplash{animation:introExit .2s ease .4s forwards}
-  main.app{animation:gameReveal .3s ease .55s forwards}
-}
+body.light-mode .tile{background:#fff;border-color:#c8d0d9;color:#202833}
+body.light-mode .tile.filled{border-color:#788696}
+body.light-mode .key{background:#8793a0;color:#fff;box-shadow:0 3px 0 #65717d}
+body.light-mode .key.absent{background:#aab3bd;color:#fff}
+body.light-mode .action,body.light-mode .iconbtn{background:#fff;color:#202833;border-color:#cbd4de}
+body.light-mode .arcade{background:linear-gradient(145deg,#fff,#edf2f6);border-color:#d2dbe4}
+body.light-mode .arcade-card{background:#f8fafc;border-color:#d8e0e8}
+body.light-mode .arcade select,body.light-mode .arcade input{background:#fff;color:#202833;border-color:#c5d0dc}
+body.light-mode .arcade button{background:#e8f4ec;color:#245b38;border-color:#9bc8a8}
+body.light-mode .pill{background:#e5ebf1;color:#344252}
+body.light-mode .leader-stats div{background:#edf1f5}
+body.light-mode .leader-stats strong{color:#202833}
+body.light-mode .modal{background:#fff;color:#202833}
+body.light-mode .modal p{color:#647181}
+body.light-mode .status,body.light-mode .legend{color:var(--text)}
+body.light-mode .tile.correct{background:var(--green);border-color:var(--green);color:#fff}
+body.light-mode .tile.present{background:var(--yellow);border-color:var(--yellow);color:#fff}
+body.light-mode .tile.absent{background:#7c8792;border-color:#7c8792;color:#fff}
+
+
+
+/* Owner-only control tab */
+.owner-card{margin:0 0 12px;padding:12px;border:1px solid rgba(151,103,255,.45);border-radius:14px;background:linear-gradient(135deg,rgba(25,18,48,.96),rgba(10,16,34,.96));}
+.owner-tab{width:100%;padding:11px 14px;border-radius:10px;border:1px solid #9368ff;background:linear-gradient(100deg,#28165a,#172e60);color:#fff;font-weight:900;letter-spacing:1.2px;cursor:pointer}
+.owner-login,.owner-panel{padding:10px 2px 2px;color:var(--text)}
+.owner-login p{margin:5px 0 10px;color:var(--muted);font-size:13px}
+.owner-login-row,.owner-powers{display:flex;gap:8px;flex-wrap:wrap}
+.owner-login-row input{flex:1;min-width:180px;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--text)}
+.owner-card button:not(.owner-tab){padding:9px 12px;border-radius:8px;border:1px solid #6d5ab5;background:#242044;color:#fff;cursor:pointer;font-weight:700}
+.owner-powers{margin-top:10px}
+.owner-message{min-height:18px;margin-top:8px;color:#c9b8ff;font-size:13px}
+.owner-panel[hidden]{display:none}
+
 </style>
-</head>
+<style>
+.achievements-card{column-span:all;break-inside:avoid}.perfect-achievement-arrival{animation:achievementArrival 1.7s ease}@keyframes achievementArrival{0%,100%{box-shadow:0 0 0 transparent}35%,70%{box-shadow:0 0 28px #facc15;border-color:#facc15}}
+.achievement-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin-top:10px}
+.achievement-item{padding:10px;border:1px solid #3b4654;border-radius:10px;background:#151d28;display:flex;gap:9px;align-items:center}
+.achievement-item.unlocked{border-color:#d9a52b;background:linear-gradient(120deg,#30250d,#172033);box-shadow:0 0 13px #eab30822}
+.achievement-item .medal{font-size:24px}.achievement-item strong{display:block;font-size:12px}.achievement-item small{font-size:10px;color:var(--muted)}
+.perfect-cutscene{position:fixed;inset:0;z-index:99999;display:none;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 50% 55%,#4c1d95 0,#171044 34%,#050611 72%,#000 100%);color:#fff;text-align:center;isolation:isolate}
+.perfect-cutscene:before{content:"";position:absolute;inset:-40%;z-index:-1;background:repeating-conic-gradient(from 0deg at 50% 50%,#ffffff00 0deg 8deg,#a78bfa20 9deg 10deg,#ffffff00 11deg 20deg);animation:perfectRays 18s linear infinite}
+.perfect-cutscene:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 25%,#000b 100%);z-index:4}
+.perfect-cutscene.show{display:flex;animation:perfectFadeIn .45s ease both}
+.perfect-portal{position:absolute;width:min(68vw,520px);aspect-ratio:1;border:3px solid #c4b5fd;border-radius:50%;box-shadow:0 0 15px #a78bfa,0 0 55px #7c3aed,0 0 130px #2563eb,inset 0 0 65px #a855f7;animation:portalSpin 8s linear infinite,portalPulse 1.5s ease-in-out infinite alternate}
+.perfect-portal:before,.perfect-portal:after{content:"";position:absolute;inset:12%;border:2px dashed #67e8f9;border-radius:50%;box-shadow:0 0 24px #22d3ee}
+.perfect-portal:after{inset:25%;border-color:#fef08a;transform:rotate(35deg)}
+.perfect-trophy{position:relative;z-index:2;font-size:clamp(112px,24vw,205px);filter:drop-shadow(0 0 18px #facc15) drop-shadow(0 0 55px #f59e0b);animation:trophyImpact 1.25s cubic-bezier(.15,.85,.2,1) both}
+.perfect-title{position:relative;z-index:3;font-size:clamp(38px,8.5vw,82px);font-weight:1000;letter-spacing:.045em;background:linear-gradient(#fffde7 0%,#fde68a 28%,#fbbf24 58%,#f97316 100%);color:transparent;background-clip:text;-webkit-background-clip:text;text-shadow:0 5px 28px #f59e0b77;animation:titleImpact .8s .55s cubic-bezier(.16,1,.3,1) both}
+.perfect-subtitle{position:relative;z-index:3;margin-top:8px;font-size:clamp(11px,2.2vw,16px);font-weight:1000;letter-spacing:.32em;color:#a5f3fc;text-shadow:0 0 18px #22d3ee;animation:riseText .7s .9s both}
+.perfect-reward{position:relative;z-index:3;margin-top:20px;padding:12px 22px;border:1px solid #facc15;border-radius:999px;background:linear-gradient(100deg,#211044dd,#422006dd);font-weight:900;box-shadow:0 0 25px #f59e0b55;animation:riseText .7s 1.2s both}
+.perfect-continue{position:relative;z-index:5;margin-top:25px;padding:13px 24px;border:1px solid #ddd6fe;border-radius:12px;background:linear-gradient(100deg,#6d28d9,#1d4ed8);color:white;font-weight:1000;cursor:pointer;box-shadow:0 0 28px #8b5cf6aa;animation:buttonPulse 1.4s 1.8s infinite alternate}
+.firsttry-unlock-cutscene{position:fixed;inset:0;z-index:100000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:22px;overflow:hidden;background:radial-gradient(circle at 50% 50%,#20202a 0,#090a11 46%,#000 100%);color:#fff;text-align:center;isolation:isolate}
+.firsttry-unlock-cutscene:before{content:"";position:absolute;inset:-30%;z-index:-1;background:repeating-conic-gradient(from 0deg at 50% 50%,#facc1500 0deg 9deg,#facc1510 10deg 11deg,#facc1500 12deg 20deg);opacity:0;animation:goldRays 1s 2.6s forwards}
+.firsttry-unlock-cutscene:after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:radial-gradient(circle at center,transparent 15%,#0009 100%)}
+.firsttry-unlock-cutscene.show{display:flex;animation:perfectFadeIn .4s ease both}
+.unlock-heading{z-index:2;font-size:clamp(16px,3.5vw,28px);font-weight:1000;letter-spacing:.16em;color:#e2e8f0;text-transform:uppercase;text-shadow:0 0 18px #94a3b8;animation:headingGlitch .8s both}
+.lock-scene{position:relative;z-index:2;width:min(88vw,430px);height:260px;display:grid;place-items:center}
+.locked-achievement{position:relative;width:190px;height:190px;border:2px solid #64748b;border-radius:28px;background:linear-gradient(145deg,#252b38,#080a10);display:grid;place-items:center;box-shadow:0 0 35px #64748b55,inset 0 0 35px #000;filter:grayscale(1);animation:lockedFloat 1.4s ease-in-out infinite alternate,cardShake .12s 2.05s 5}
+.locked-achievement:before{content:"";position:absolute;inset:10px;border:1px dashed #64748b;border-radius:19px}
+.locked-achievement .lock-icon{font-size:88px;filter:drop-shadow(0 0 14px #cbd5e1);animation:lockRattle .12s 1.8s 6}
+.chain-link{position:absolute;z-index:3;font-size:58px;filter:drop-shadow(0 0 10px #cbd5e1);animation:chainSnap .8s 2.1s cubic-bezier(.2,.8,.2,1) forwards}
+.chain-link.left{left:2%;top:92px;transform-origin:right center}.chain-link.right{right:2%;top:92px;transform-origin:left center}
+.unlock-flash{position:absolute;width:260px;height:260px;border-radius:50%;border:5px solid #fde047;box-shadow:0 0 35px #facc15,0 0 110px #f59e0b,0 0 180px #fef08a;opacity:0;animation:unlockBurst .9s 2.55s ease-out forwards}
+.unlocked-firsttry{position:relative;z-index:4;font-size:clamp(38px,8vw,76px);font-weight:1000;letter-spacing:.06em;color:#fde047;text-shadow:0 0 12px #f59e0b,0 0 35px #f59e0b,0 0 75px #facc15;opacity:0;transform:scale(.25) rotate(-8deg);animation:firstTryReveal 1s 2.75s cubic-bezier(.12,1.3,.25,1) forwards}
+.unlock-caption{position:relative;z-index:4;font-size:clamp(12px,2.5vw,17px);font-weight:1000;letter-spacing:.22em;color:#fff7cc;opacity:0;animation:riseText .7s 3.25s forwards}
+.unlock-continue{position:relative;z-index:5;margin-top:12px;padding:13px 24px;border:1px solid #facc15;border-radius:12px;background:linear-gradient(100deg,#713f12,#a16207);color:#fff;font-weight:1000;cursor:pointer;opacity:0;box-shadow:0 0 28px #f59e0b88;animation:firstTryReveal .55s 3.7s forwards}
+@keyframes perfectFadeIn{from{opacity:0}to{opacity:1}}
+@keyframes portalSpin{to{transform:rotate(360deg)}}@keyframes portalPulse{to{scale:1.07;filter:brightness(1.6)}}
+@keyframes perfectRays{to{transform:rotate(360deg)}}@keyframes goldRays{to{opacity:.9;transform:rotate(25deg)}}
+@keyframes trophyImpact{0%{transform:translateY(150px) scale(.15) rotate(-24deg);opacity:0}65%{transform:translateY(-14px) scale(1.13) rotate(5deg);opacity:1}82%{transform:translateY(5px) scale(.97)}100%{transform:translateY(0) scale(1)}}
+@keyframes titleImpact{0%{transform:scale(2.2);opacity:0;filter:blur(12px)}70%{transform:scale(.92);opacity:1;filter:blur(0)}100%{transform:scale(1);opacity:1}}
+@keyframes riseText{from{transform:translateY(24px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes buttonPulse{to{transform:scale(1.04);box-shadow:0 0 38px #c4b5fd}}
+@keyframes lockedFloat{to{transform:translateY(-8px);box-shadow:0 0 55px #94a3b888,inset 0 0 35px #000}}
+@keyframes lockRattle{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+@keyframes cardShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@keyframes headingGlitch{0%{opacity:0;transform:translateY(18px);letter-spacing:.5em}100%{opacity:1;transform:translateY(0);letter-spacing:.16em}}
+@keyframes chainSnap{0%{opacity:1;transform:scale(1) rotate(0)}45%{opacity:1;transform:scale(1.2) rotate(16deg)}100%{opacity:0;transform:translate(var(--snap-x, -100px),-120px) rotate(120deg) scale(.15)}}
+.chain-link.right{--snap-x:100px}
+@keyframes unlockBurst{0%{opacity:0;transform:scale(.2)}25%{opacity:1}100%{opacity:0;transform:scale(1.9)}}
+@keyframes firstTryReveal{0%{opacity:0;transform:scale(.25) rotate(-8deg)}75%{opacity:1;transform:scale(1.12) rotate(2deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+@media(prefers-reduced-motion:reduce){.perfect-cutscene *,.firsttry-unlock-cutscene *{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}}
+</style></head>
 <body>
 <div id="introSplash" aria-label="FLIPIT cinematic intro">
   <div class="intro-kicker">THE FIVE-LETTER CHALLENGE</div>
@@ -368,37 +365,13 @@ main.app{animation:gameReveal .5s cubic-bezier(.2,.8,.2,1) 2.95s forwards}
 <main class="app">
   <header>
     <div class="brand-copy"><div><h1>FLIPIT</h1><div class="sub">FIVE LETTER WORD GAME</div></div></div>
-    <nav class="top-nav" aria-label="Main navigation">
-      <button id="homeBtn" type="button" aria-current="page">Home</button>
-      <button id="playBtn" type="button">Play</button>
-    </nav>
-    <button class="iconbtn" id="helpBtn" aria-label="How to play">ⓘ</button>
-    <button class="iconbtn" id="themeToggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">☾</button>
-  </header>
-  <section class="home-screen" id="homeScreen" aria-labelledby="homeTitle">
-    <div class="home-hero">
-      <span class="home-kicker">✨ A fresh word every round</span>
-      <h2 id="homeTitle">Flip a few letters.<br>Find the word.</h2>
-      <p>Pick a mode, read the clues, and see how many guesses it takes. Personal records stay on this device; completed online duels count toward the cloud leaderboard.</p>
-      <div class="home-hero-actions">
-        <button class="action primary" id="heroPlayBtn" type="button">▶ Start playing</button>
-        <button class="action" id="heroDailyBtn" type="button">📅 Daily word</button>
-      </div>
+    <div style="display:flex;gap:7px;align-items:center">
+      <button class="iconbtn" id="appearanceBtn" type="button" aria-label="Switch to light mode">☀️ Light</button>
+      <button class="iconbtn" id="helpBtn" aria-label="How to play">ⓘ</button>
     </div>
-    <section class="home-section" aria-labelledby="modeHeading">
-      <div class="home-section-heading"><h2 id="modeHeading">Choose your challenge</h2><p>More modes in the game settings below</p></div>
-      <div class="mode-cards">
-        <button class="mode-card" type="button" data-mode="classic"><span class="mode-icon">🟩</span><strong>Classic</strong><small>Six guesses. The original FlipIt.</small></button>
-        <button class="mode-card" type="button" data-mode="genius"><span class="mode-icon">🧠</span><strong>Genius</strong><small>Crack the word in four guesses.</small></button>
-        <button class="mode-card" type="button" data-mode="ai"><span class="mode-icon">🤖</span><strong>Bot battle</strong><small>Race the AI to the answer.</small></button>
-        <button class="mode-card" type="button" data-mode="lightning"><span class="mode-icon">⚡</span><strong>Lightning</strong><small>How many words in two minutes?</small></button>
-      </div>
-    </section>
-  </section>
-  <section id="gameScreen" aria-label="Game">
+  </header>
   <div class="status" id="status" aria-live="polite">Guess the secret word. Good luck! ✨</div>
   <div class="arcade-card" id="botCard" style="display:none; margin: 0 auto 14px; max-width: 520px; width: 100%; text-align: left; border: 1px solid var(--accent, #7c5cff);"><strong>🤖 AI opponent</strong><small id="botStatus">The bot is ready to compete!</small><div class="pillrow"><span class="pill" id="botScore">Bot: 0 guesses</span><span class="pill" id="playerScore">You: 0 guesses</span></div></div>
-  <div class="arcade-card" id="onlineGamePanel"><strong>🌐 Online room duel</strong><small id="onlineRoomStatus">Connecting to room…</small><button class="action" id="copyOnlineCodeBtn" type="button">Copy room code</button><div id="onlinePlayers"></div></div>
   <div class="arcade-card" id="challengePanel" style="display:none;margin:0 auto 14px;max-width:520px;width:100%;text-align:left"><strong id="challengeTitle">⚡ Challenge</strong><small id="challengeStatus">Ready!</small><div class="pillrow"><span class="pill" id="timerReadout">⏱️ 02:00</span><span class="pill" id="comboReadout">🔥 Combo x0</span><span class="pill" id="perfectReadout">⭐ Perfect guesses: 0</span></div></div>
   <section class="board" id="board" aria-label="Word grid"></section>
   <section class="keyboard" id="keyboard" aria-label="On-screen keyboard"></section>
@@ -412,9 +385,8 @@ main.app{animation:gameReveal .5s cubic-bezier(.2,.8,.2,1) 2.95s forwards}
     <span><i class="dot" style="background:var(--gray)"></i>Not in word</span>
   </div>
   <div class="small">Six turns total. Try not to use hints — win without them to build your streak! 🔥</div>
-  </section>
   <section class="leaderboard" aria-label="No-hint win leaderboard">
-    <h2>🏆 Player leaderboard</h2>
+    <h2>🏆 No-Hint Leaderboard</h2>
     <div class="leader-stats">
       <div><strong id="currentStreak">0</strong><span>Current streak</span></div>
       <div><strong id="bestStreak">0</strong><span>Best streak</span></div>
@@ -422,30 +394,38 @@ main.app{animation:gameReveal .5s cubic-bezier(.2,.8,.2,1) 2.95s forwards}
       <div><strong id="gamesPlayed">0</strong><span>Games played</span></div>
     </div>
     <p class="leader-note">Win without using a hint to grow your streak. A hinted win or a loss resets it.</p>
-    <div class="player-leaderboard">
-      <h3>Top players on this device</h3>
-      <div id="playerRankList" class="player-rank-list" aria-live="polite"></div>
-    </div>
-    <div class="player-leaderboard">
-      <h3>🌎 Global online leaderboard</h3>
-      <p class="leader-note" id="cloudLeaderboardStatus" role="status" aria-live="polite">Loading online scores…</p>
-      <button class="action" id="refreshCloudLeaderboard" type="button">Refresh online scores</button>
-      <div id="cloudLeaderboardList" class="player-rank-list" aria-live="polite"></div>
-    </div>
-    <p class="leader-note">Personal records are stored in this browser. Global scores come only from completed online room duels; guest profiles are browser-specific.</p>
   </section>
 
-  <section class="arcade" id="arcadeHub" aria-label="FlipIt arcade hub">
+  <section class="arcade" aria-label="FlipIt arcade hub">
     <h2>🚀 FLIPIT ARCADE HUB</h2>
+    <div class="owner-card" id="ownerCard" hidden>
+      <button type="button" class="owner-tab" id="ownerTab">🔐 OWNER ONLY</button>
+      <div class="owner-login" id="ownerLogin">
+        <p>Private owner controls. Enter the password to continue.</p>
+        <div class="owner-login-row"><input id="ownerPassword" type="password" placeholder="Owner password" autocomplete="off"><button type="button" id="ownerLoginBtn">Unlock</button></div>
+        <div class="owner-message" id="ownerMessage" aria-live="polite"></div>
+      </div>
+      <div class="owner-panel" id="ownerPanel" hidden>
+        <strong>⚡ Owner Powers</strong>
+        <div class="owner-powers">
+          <button type="button" id="ownerRevealWord">👁️ Reveal word</button>
+          <button type="button" id="ownerRevealLetter">🔎 Reveal next letter</button>
+          <button type="button" id="ownerAddXp">✨ Add 500 XP</button>
+          <button type="button" id="ownerUnlockRewards">🏆 Unlock First Try + Try Hard</button>
+          <button type="button" id="ownerHidePanel">🔒 Lock panel</button>
+        </div>
+        <div class="owner-message" id="ownerPowerMessage" aria-live="polite"></div>
+      </div>
+    </div>
     <div class="arcade-grid">
       <div class="arcade-card"><strong>🎮 Game mode</strong><small>Choose your challenge</small>
-        <select id="modeSelect"><option value="classic">Classic — 6 guesses</option><option value="genius">Genius — 4 guesses</option><option value="impossible">Impossible — 3 guesses</option><option value="survival">Survival — 1 hint-free run</option><option value="speed">Speed Flip — beat the clock</option><option value="mystery">Mystery — surprise mode</option><option value="reverse">Reverse — limited clues</option><option value="practice">Practice — relaxed play</option><option value="infinite">Endless — keep your streak going</option><option value="ai">🤖 Bot Battle — race an AI</option><option value="bomb">💣 Time Bomb — beat the countdown</option><option value="blind">🙈 Blind Flip — hidden color clues</option><option value="boss">👾 Boss Battle — challenge the AI boss</option><option value="lightning">⚡ Lightning Round — 2 minutes</option><option value="double">🔥 Double Trouble — two-word challenge</option><option value="hacker">💻 Hacker Mode — partial clues</option><option value="sudden">☠️ Sudden Death — one guess</option><option value="norepeat">🚫 No Repeat — never reuse a word</option><option value="echo">🔁 Echo — repeated-letter word</option><option value="vowel">🅰️ Vowel Rush — vowel-rich word</option><option value="online">🌐 Online Room Duel — play across devices</option></select>
+        <select id="modeSelect"><option value="classic">Classic — 6 guesses</option><option value="genius">Genius — 4 guesses</option><option value="impossible">Impossible — 3 guesses</option><option value="survival">Survival — 1 hint-free run</option><option value="speed">Speed Flip — beat the clock</option><option value="mystery">Mystery — surprise mode</option><option value="reverse">Reverse — limited clues</option><option value="practice">Practice — relaxed play</option><option value="infinite">Endless — keep your streak going</option><option value="ai">🤖 Bot Battle — race an AI</option><option value="bomb">💣 Time Bomb — beat the countdown</option><option value="blind">🙈 Blind Flip — hidden color clues</option><option value="boss">👾 Boss Battle — challenge the AI boss</option><option value="lightning">⚡ Lightning Round — 2 minutes</option><option value="double">🔥 Double Trouble — two-word challenge</option><option value="hacker">💻 Hacker Mode — partial clues</option><option value="sudden">☠️ Sudden Death — one guess</option><option value="norepeat">🚫 No Repeat — never reuse a word</option></select>
       </div>
 
       <div class="arcade-card"><strong>⚙️ Challenge settings</strong><small>Customize your opponent and player style</small>
         <label for="aiDifficulty">AI difficulty</label><select id="aiDifficulty" aria-label="Choose AI difficulty"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option><option value="expert">Expert</option></select><small id="difficultyHelp" aria-live="polite">Medium · balanced opponent</small>
         <label for="avatarSelect">Player avatar</label><select id="avatarSelect"><option value="😎">😎 Starter (0 wins)</option><option value="🦊">🦊 Fox (3 no-hint wins)</option><option value="🐸">🐸 Frog (5 no-hint wins)</option><option value="🐼">🐼 Panda (8 no-hint wins)</option><option value="🤖">🤖 Robot (12 no-hint wins)</option><option value="🐉">🐉 Dragon (20 no-hint wins)</option><option value="🦄">🦄 Unicorn (30 no-hint wins)</option></select>
-        <label for="frameSelect">Profile frame</label><select id="frameSelect"><option value="plain">Classic frame</option><option value="gold">Gold frame</option><option value="rainbow">Rainbow frame</option><option value="neon">Neon frame</option></select><small id="frameUnlockNote">Frames unlock as you level up.</small><label for="titleSelect">Player title</label><select id="titleSelect"><option value="rookie">🌱 Rookie</option><option value="wizard">🪄 Word Wizard</option><option value="legend">👑 Flip Legend</option><option value="streak">🔥 Streak Master</option><option value="brain">🧠 Brainiac</option><option value="royal">💎 Royal Flipper</option><option value="mythic">🐉 Mythical Mind</option><option value="champion">🏆 Word Champion</option><option value="cosmic">🌌 Cosmic Genius</option></select><small id="cosmeticUnlockNote">Win without hints to unlock new avatars and titles!</small>
+        <label for="frameSelect">Profile frame</label><select id="frameSelect"><option value="plain">Classic frame</option><option value="gold">Gold frame</option><option value="rainbow">Rainbow frame</option><option value="neon">Neon frame</option></select><small id="frameUnlockNote">Frames unlock as you level up.</small><label for="titleSelect">Player title</label><select id="titleSelect"><option value="rookie">🌱 Rookie</option><option value="wizard">🪄 Word Wizard</option><option value="legend">👑 Flip Legend</option><option value="streak">🔥 Streak Master</option><option value="brain">🧠 Brainiac</option><option value="royal">💎 Royal Flipper</option><option value="mythic">🐉 Mythical Mind</option><option value="champion">🏆 Word Champion</option><option value="cosmic">🌌 Cosmic Genius</option><option value="tryhard">💪 Try Hard</option></select><small id="cosmeticUnlockNote">Win without hints to unlock new avatars and titles!</small>
         <button id="dailyWordBtn">📅 Play today's word</button><button id="rematchBtn">🤖 AI rematch</button><div id="challengeInfo" class="pillrow"></div>
       </div>
       <div class="arcade-card"><strong>👤 Player profile</strong><small>Local profile saved on this device</small>
@@ -455,20 +435,37 @@ main.app{animation:gameReveal .5s cubic-bezier(.2,.8,.2,1) 2.95s forwards}
       <div class="arcade-card"><strong>✨ XP & rewards</strong><small><span id="xpValue">0</span> XP · <span id="nextLevel">100</span> XP to next level</small><div class="pillrow" id="rewardBadges"><span class="pill">🌱 Rookie</span></div></div>
 
 
-      <div class="arcade-card"><strong>🤝 Online friend room</strong><small>Play the same word from two devices. The first correct guess wins.</small>
-        <label for="roomServerInput">Room server URL</label><input id="roomServerInput" type="url" placeholder="Leave blank when this page is served by FlipIt" aria-label="Optional room server URL">
-        <small>Leave blank when this page is opened from the FlipIt server. For separately hosted pages, use the deployed server's HTTPS address.</small>
-        <button id="roomBtn" type="button">Create online room</button><div id="roomCode" class="arcade-note">No room created</div><button id="copyRoomCodeBtn" type="button">Copy room code</button>
+      <div class="arcade-card"><strong>🤝 Friend room</strong><small>Pass-and-play on this device; online play needs a game server.</small><button id="roomBtn">Create room code</button><div id="roomCode" class="arcade-note">No room created</div>
         <div class="room-join-row"><input id="joinRoomInput" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="Enter 6-character room code" aria-label="Room code to join"><button id="joinRoomBtn" type="button">Join room</button></div>
-        <div id="joinRoomStatus" class="arcade-note" aria-live="polite">Create a room, share the code, and have your friend enter it from another device.</div></div>
+        <div id="joinRoomStatus" class="arcade-note" aria-live="polite">Create a room on this device, then enter its code here to join pass-and-play.</div></div>
       <div class="arcade-card widecard"><strong>🌈 Style & seasonal events</strong><small>Unlockable visual flair and rotating local event prompts.</small>
         <div class="pillrow"><button id="themeBtn">Toggle neon tiles</button><button id="eventBtn">Show weekly event</button><button id="soundBtn">Sound: off</button></div><div id="eventText" class="arcade-note">✨ Weekly event: No-Hint Hero — win without hints!</div>
       </div>
+      <div class="arcade-card achievements-card" id="achievementsSection"><strong>🏅 Achievements</strong><small>Secret milestones and rare rewards</small><div id="achievementList" class="achievement-list" aria-live="polite"></div></div>
     </div>
-    <p class="arcade-note">Your profile and personal records stay in this browser. Online friend rooms and the global leaderboard use the FlipIt server; guest leaderboard profiles are not synced between devices.</p>
+    <p class="arcade-note">Your profile, XP, and records are stored locally in this browser. Global rankings, live matchmaking, chat, friend invites, spectators, and cross-device accounts require an online backend and are not simulated as real online features here.</p>
   </section>
 
 </main>
+<div id="perfectCutscene" class="perfect-cutscene" aria-hidden="true">
+  <div class="perfect-portal"></div>
+  <div class="perfect-trophy">🏆</div>
+  <div class="perfect-title">PERFECT GUESS!</div>
+  <div class="perfect-subtitle">⚡ ONE GUESS. ZERO MERCY. ⚡</div>
+  <div class="perfect-reward">🏅 SECRET REWARD DISCOVERED · +25 XP</div>
+  <button id="perfectContinue" class="perfect-continue">CLAIM YOUR REWARD ↓</button>
+</div>
+<div id="firstTryUnlockCutscene" class="firsttry-unlock-cutscene" aria-hidden="true">
+  <div class="unlock-heading">⚠️ RESTRICTED ACHIEVEMENT DETECTED ⚠️</div>
+  <div class="lock-scene">
+    <div class="unlock-flash"></div>
+    <div class="locked-achievement"><span class="lock-icon">🔒</span></div>
+    <span class="chain-link left">⛓️</span><span class="chain-link right">⛓️</span>
+  </div>
+  <div class="unlocked-firsttry">🏆 FIRST TRY</div>
+  <div class="unlock-caption">SYSTEM BREACHED · ACHIEVEMENT UNLOCKED</div>
+  <button class="unlock-continue">EQUIP MY ACHIEVEMENT ↓</button>
+</div>
 <div class="modalback" id="modal">
   <div class="modal">
     <h2 id="modalTitle">How to play</h2>
@@ -478,65 +475,17 @@ main.app{animation:gameReveal .5s cubic-bezier(.2,.8,.2,1) 2.95s forwards}
 </div>
 <script>
 "use strict";
-const THEME_KEY="flipit_theme_v1";
-function setTheme(theme, persist=true){
-  const selected=theme==="dark"?"dark":"light";
-  document.documentElement.dataset.theme=selected;
-  const toggle=document.getElementById("themeToggle");
-  if(toggle){
-    toggle.textContent=selected==="dark"?"☀":"☾";
-    toggle.setAttribute("aria-label",`Switch to ${selected==="dark"?"light":"dark"} mode`);
-    toggle.title=`Switch to ${selected==="dark"?"light":"dark"} mode`;
-  }
-  if(persist){try{localStorage.setItem(THEME_KEY,selected);}catch{}}
-}
-try{setTheme(localStorage.getItem(THEME_KEY)||"light",false);}catch{setTheme("light",false);}
 const ARCADE_KEY="flipit_arcade_v1";
 let arcadeData=(()=>{try{return JSON.parse(localStorage.getItem(ARCADE_KEY))||{};}catch{return {};}})();
 arcadeData={name:arcadeData.name||"Player",xp:arcadeData.xp||0,wins:arcadeData.wins||0,neon:!!arcadeData.neon};
 let activeMode="classic";
-const ONLINE_ROOM_KEY="flipit_online_room_v1";
-const CLOUD_PROFILE_KEY="flipit_cloud_profile_v1";
-function createCloudProfileId(){
-  const bytes=new Uint8Array(16);
-  if(window.crypto?.getRandomValues)window.crypto.getRandomValues(bytes);
-  else for(let i=0;i<bytes.length;i++)bytes[i]=Math.floor(Math.random()*256);
-  return [...bytes].map(value=>value.toString(16).padStart(2,"0")).join("");
-}
-function loadCloudProfileId(){
-  try{
-    const saved=localStorage.getItem(CLOUD_PROFILE_KEY);
-    if(saved&&/^[a-f0-9]{32}$/.test(saved))return saved;
-    const created=createCloudProfileId();
-    localStorage.setItem(CLOUD_PROFILE_KEY,created);
-    return created;
-  }catch{return createCloudProfileId();}
-}
-const cloudProfileId=loadCloudProfileId();
-let onlineRoom=(()=>{try{const saved=JSON.parse(localStorage.getItem(ONLINE_ROOM_KEY)||"null");return saved&&typeof saved.code==="string"&&/^[A-Z0-9]{6}$/.test(saved.code)&&typeof saved.playerId==="string"&&typeof saved.apiBase==="string"?{code:saved.code,playerId:saved.playerId,isHost:saved.isHost===true,apiBase:saved.apiBase}:null;}catch{return null;}})();
-let roomPollTimer=null, roomPollBusy=false, lastOnlineSignature="", lastOnlineState=null, lastCloudLeaderboardRound="";
-let botCandidates=[], botTurns=0, botSolved=false, botBusy=false;
+let botCandidates=[], botTurns=0, botSolved=false, botBusy=false, botPlannedSolveTurn=4;
 function saveArcade(){try{localStorage.setItem(ARCADE_KEY,JSON.stringify(arcadeData));}catch{} renderArcade();}
 function renderArcade(){const level=Math.floor(arcadeData.xp/100)+1;document.getElementById("profileName").value=arcadeData.name;document.getElementById("xpValue").textContent=arcadeData.xp;document.getElementById("levelPill").textContent=`Level ${level}`;document.getElementById("nextLevel").textContent=100-(arcadeData.xp%100);document.getElementById("rankPill").textContent=level>=20?"Champion League":level>=10?"Diamond League":level>=6?"Gold League":level>=3?"Silver League":"Bronze League";document.getElementById("rewardBadges").innerHTML=["🌱 Rookie",...(level>=3?["🥈 Rising Star"]:[]),...(level>=6?["🥇 Word Wizard"]:[]),...(level>=10?["💎 Diamond"]:[])].map(x=>`<span class="pill">${x}</span>`).join("")}
 function awardArcadeWin(){const oldLevel=Math.floor(arcadeData.xp/100)+1;arcadeData.wins++;arcadeData.xp+=(hintStage===0?30:15)*([0,6].includes(new Date().getDay())?2:1);saveArcade();const newLevel=Math.floor(arcadeData.xp/100)+1;if(newLevel>oldLevel){const pill=document.getElementById("levelPill");if(pill){pill.classList.remove("level-up-pop");void pill.offsetWidth;pill.classList.add("level-up-pop");}}}
 
 
 const LEADERBOARD_KEY = "wordle_no_hint_leaderboard_v1";
-function loadPlayerRecords(saved){
-  if(!saved||typeof saved!=="object"||Array.isArray(saved))return {};
-  return Object.fromEntries(Object.entries(saved).flatMap(([key,player])=>{
-    if(!player||typeof player.name!=="string")return [];
-    const count=value=>Number.isInteger(value)&&value>=0?value:0;
-    return [[key,{
-      name:player.name.trim().slice(0,18)||"Player",
-      wins:count(player.wins),
-      noHintWins:count(player.noHintWins),
-      games:count(player.games),
-      currentStreak:count(player.currentStreak),
-      bestStreak:count(player.bestStreak)
-    }]];
-  }));
-}
 function loadLeaderboard() {
   try {
     const saved = JSON.parse(localStorage.getItem(LEADERBOARD_KEY) || "{}");
@@ -544,11 +493,10 @@ function loadLeaderboard() {
       current: Number.isInteger(saved.current) && saved.current >= 0 ? saved.current : 0,
       best: Number.isInteger(saved.best) && saved.best >= 0 ? saved.best : 0,
       wins: Number.isInteger(saved.wins) && saved.wins >= 0 ? saved.wins : 0,
-      games: Number.isInteger(saved.games) && saved.games >= 0 ? saved.games : 0,
-      players: loadPlayerRecords(saved.players)
+      games: Number.isInteger(saved.games) && saved.games >= 0 ? saved.games : 0
     };
   } catch {
-    return { current: 0, best: 0, wins: 0, games: 0, players: {} };
+    return { current: 0, best: 0, wins: 0, games: 0 };
   }
 }
 let leaderboard = loadLeaderboard();
@@ -561,79 +509,6 @@ function renderLeaderboard() {
   document.getElementById("bestStreak").textContent = leaderboard.best;
   document.getElementById("noHintWins").textContent = leaderboard.wins;
   document.getElementById("gamesPlayed").textContent = leaderboard.games;
-  const list=document.getElementById("playerRankList");
-  if(!list)return;
-  list.replaceChildren();
-  const players=Object.values(leaderboard.players).filter(player=>player&&typeof player.name==="string")
-    .sort((a,b)=>(b.wins||0)-(a.wins||0)||(b.noHintWins||0)-(a.noHintWins||0)||a.name.localeCompare(b.name))
-    .slice(0,5);
-  if(!players.length){
-    const empty=document.createElement("p");
-    empty.className="leader-note";
-    empty.textContent="No ranked players yet — finish a game to join the board.";
-    list.appendChild(empty);
-    return;
-  }
-  players.forEach((player,index)=>{
-    const row=document.createElement("div");
-    row.className="player-rank-entry";
-    const place=document.createElement("span");
-    place.className="player-rank-position";
-    place.textContent=`#${index+1}`;
-    const name=document.createElement("span");
-    name.className="player-rank-name";
-    name.textContent=player.name;
-    const score=document.createElement("span");
-    score.className="player-rank-score";
-    score.textContent=`${player.wins||0} wins · ${player.noHintWins||0} no-hint`;
-    row.append(place,name,score);
-    list.appendChild(row);
-  });
-}
-function renderCloudLeaderboard(players){
-  const list=document.getElementById("cloudLeaderboardList");
-  if(!list)return;
-  list.replaceChildren();
-  if(!players.length){
-    const empty=document.createElement("p");
-    empty.className="leader-note";
-    empty.textContent="No completed online duels yet. Finish a room match to rank.";
-    list.appendChild(empty);
-    return;
-  }
-  players.forEach((player,index)=>{
-    const row=document.createElement("div");
-    row.className="player-rank-entry";
-    const place=document.createElement("span");
-    place.className="player-rank-position";
-    place.textContent=`#${index+1}`;
-    const name=document.createElement("span");
-    name.className="player-rank-name";
-    name.textContent=player.name;
-    const score=document.createElement("span");
-    score.className="player-rank-score";
-    score.textContent=`${player.wins}W · ${player.losses}L · ${player.draws}D · ${player.bestStreak} best streak`;
-    row.append(place,name,score);
-    list.appendChild(row);
-  });
-}
-function recordPlayerGame(won,noHint=false){
-  const name=String(arcadeData.name||"Player").trim().slice(0,18)||"Player";
-  const key=name.toLocaleLowerCase();
-  const player=leaderboard.players[key]||(leaderboard.players[key]={name,wins:0,noHintWins:0,games:0,currentStreak:0,bestStreak:0});
-  player.name=name;
-  player.games=(Number.isInteger(player.games)?player.games:0)+1;
-  player.wins=(Number.isInteger(player.wins)?player.wins:0)+(won?1:0);
-  player.noHintWins=Number.isInteger(player.noHintWins)?player.noHintWins:0;
-  player.currentStreak=Number.isInteger(player.currentStreak)?player.currentStreak:0;
-  player.bestStreak=Number.isInteger(player.bestStreak)?player.bestStreak:0;
-  if(won&&noHint){
-    player.noHintWins++;
-    player.currentStreak++;
-    player.bestStreak=Math.max(player.bestStreak,player.currentStreak);
-  }else{
-    player.currentStreak=0;
-  }
 }
 function recordGameWin() {
   leaderboard.games++;
@@ -644,7 +519,6 @@ function recordGameWin() {
   } else {
     leaderboard.current = 0;
   }
-  recordPlayerGame(true,hintStage===0);
   saveLeaderboard();
   applyProfileStyle();
 }
@@ -652,7 +526,6 @@ function recordGameLoss() {
   document.body.classList.remove("flipit-victory");document.body.classList.add("flipit-defeat");setTimeout(()=>document.body.classList.remove("flipit-defeat"),500);
   leaderboard.games++;
   leaderboard.current = 0;
-  recordPlayerGame(false);
   saveLeaderboard();
 }
 
@@ -732,13 +605,6 @@ function chooseWord() {
   if (!choices.length) choices = ANSWERS;
   const picked = choices[Math.floor(Math.random() * choices.length)];
   previousWord = picked;
-  return picked.toUpperCase();
-}
-function chooseModeWord(mode){
-  const pool=ANSWERS.filter(word=>mode==="echo"?/([a-z]).*\1/.test(word):word.replace(/[^aeiou]/g,"").length>=3);
-  const choices=pool.filter(word=>word!==previousWord);
-  const picked=(choices.length?choices:pool)[Math.floor(Math.random()*(choices.length||pool.length))];
-  previousWord=picked;
   return picked.toUpperCase();
 }
 function setStatus(message) { statusEl.textContent = message; }
@@ -832,13 +698,31 @@ async function takeBotTurn(epoch) {
   if(epoch!==gameEpoch||gameOver){botBusy=false;return;}
   let botGuess;
   const difficulty=document.getElementById("aiDifficulty")?.value||"medium";
-  // Difficulty is applied from the bot's very first move, not only later turns.
-  const poolSize=difficulty==="easy"?botCandidates.length:
-    difficulty==="medium"?Math.min(20,botCandidates.length):
-    difficulty==="hard"?Math.min(8,botCandidates.length):
-    Math.min(3,botCandidates.length);
-  const pool=botCandidates.slice(0,Math.max(1,poolSize));
-  botGuess=pool[Math.floor(Math.random()*pool.length)]||botCandidates[0];
+  // The bot deliberately has a different target solve turn each round.
+  // Easy tends to take longer; Expert tends to solve sooner, but none is fixed.
+  if(botTurns + 1 >= botPlannedSolveTurn) {
+    botGuess=secretWord.toLowerCase();
+  } else {
+    let pool=botCandidates.filter(word=>word!==secretWord.toLowerCase());
+    // Keep the bot from being forced into an early solve if feedback has
+    // narrowed the answer pool to the secret word alone.
+    if(!pool.length) pool=ANSWERS.filter(word=>word!==secretWord.toLowerCase());
+    if(!pool.length) pool=[secretWord.toLowerCase()];
+    if(difficulty==="easy") {
+      botGuess=pool[Math.floor(Math.random()*pool.length)];
+    } else {
+      const letterScore=word=>{
+        const common="etaoinshrdlucmfwypvbgkjqxz";
+        return new Set(word).size*3 +
+          [...new Set(word)].reduce((n,ch)=>n+(common.length-common.indexOf(ch))/100,0);
+      };
+      const ranked=pool.map(word=>({word,score:letterScore(word)+Math.random()*3}))
+        .sort((a,b)=>b.score-a.score);
+      const fraction=difficulty==="medium"?.65:difficulty==="hard"?.3:.12;
+      const shortlist=ranked.slice(0,Math.max(1,Math.ceil(ranked.length*fraction)));
+      botGuess=shortlist[Math.floor(Math.random()*shortlist.length)].word;
+    }
+  }
   if(!botGuess){botBusy=false;return;}
   botTurns++;
   const result=botFeedback(botGuess,secretWord.toLowerCase());
@@ -867,11 +751,6 @@ async function submitGuess() {
   if (usedGuesses.has(current)) {
     setStatus("🔁 You already guessed that word. Try a different one!");
     shakeRow();
-    return;
-  }
-
-  if(activeMode==="online"){
-    await submitOnlineGuess(current);
     return;
   }
 
@@ -937,10 +816,16 @@ async function submitGuess() {
     hintBtn.disabled = true;
     setStatus(activeMode==="ai"?"🏆 You beat the AI bot! Brilliant!":"🎉 Brilliant! You found the word!");
     celebrate();
-    setTimeout(() => finishAndRestart(
-      activeMode==="ai"?"YOU BEAT THE BOT! 🤖":"YOU GOT IT! 🎉",
-      activeMode==="ai"?`You solved it in ${turnsUsed} guesses before the bot. A new battle is starting!`:`Solved in ${turnsUsed} ${turnsUsed === 1 ? "turn" : "turns"} (hints count). A new game is starting!`
-    ), 650);
+    if(turnsUsed===1 && hintStage===0 && activeMode!=="ai" && activeMode!=="boss"){
+      const isNewFirstTry=unlockFirstTryRewards();
+      setStatus("🏆 PERFECT GUESS! Secret reward unlocked — opening achievements!");
+      setTimeout(()=>showPerfectCutscene(isNewFirstTry),500);
+    } else {
+      setTimeout(() => finishAndRestart(
+        activeMode==="ai"?"YOU BEAT THE BOT! 🤖":"YOU GOT IT! 🎉",
+        activeMode==="ai"?`You solved it in ${turnsUsed} guesses before the bot. A new battle is starting!`:`Solved in ${turnsUsed} ${turnsUsed === 1 ? "turn" : "turns"} (hints count). A new game is starting!`
+      ), 650);
+    }
   } else if (turnsUsed === maxTurns) {
     gameOver = true;
     stopChallengeTimer();
@@ -1045,21 +930,8 @@ function newGame() {
   gameEpoch++;
   const mode=document.getElementById("modeSelect")?.value||"classic"; activeMode=mode;
   stopChallengeTimer(); perfectGuesses=0; roundStarted=Date.now();
-  if(mode==="online"){
-    maxTurns=6;secretWord="";guesses=[];current="";gameOver=!onlineRoom;hintStage=0;keyStates={};turnsUsed=0;usedGuesses=new Set();guessSinceHint=true;submitting=false;
-    hintBtn.disabled=true;lastOnlineSignature="";
-    document.getElementById("onlineGamePanel").style.display="block";
-    document.getElementById("newBtn").textContent="↻ Rematch";
-    setStatus(onlineRoom?"🌐 Connecting to your room…":"🌐 Create or join a room before playing online.");
-    document.getElementById("onlineRoomStatus").textContent=onlineRoom?"Connecting to the room server…":"No room connected.";
-    updateBotPanel("");updateChallengePanel();buildBoard();buildKeyboard();
-    if(onlineRoom)pollOnlineRoom();
-    return;
-  }
-  document.getElementById("onlineGamePanel").style.display="none";
-  document.getElementById("newBtn").textContent="↻ New game";
-  maxTurns=mode==="genius"?4:mode==="impossible"?3:mode==="practice"?6:mode==="speed"||mode==="echo"||mode==="vowel"?5:mode==="sudden"?1:6;
-  if(mode==="norepeat") {const used=extraData.noRepeatWords||[];const pool=ANSWERS.filter(w=>!used.includes(w));secretWord=(pool.length?pool:ANSWERS)[Math.floor(Math.random()*(pool.length||ANSWERS.length))].toUpperCase();extraData.noRepeatWords=[...used,secretWord.toLowerCase()];saveExtra();} else if(dailyMode) secretWord=seededWord(); else if(mode==="echo"||mode==="vowel") secretWord=chooseModeWord(mode); else secretWord=chooseWord();
+  maxTurns=mode==="genius"?4:mode==="impossible"?3:mode==="practice"?6:mode==="speed"?5:mode==="sudden"?1:6;
+  if(mode==="norepeat") {const used=extraData.noRepeatWords||[];const pool=ANSWERS.filter(w=>!used.includes(w));secretWord=(pool.length?pool:ANSWERS)[Math.floor(Math.random()*(pool.length||ANSWERS.length))].toUpperCase();extraData.noRepeatWords=[...used,secretWord.toLowerCase()];saveExtra();} else secretWord = dailyMode?seededWord():chooseWord();
   if(mode==="bomb") startChallengeTimer(45);
   if(mode==="lightning") startChallengeTimer(120);
   if(mode==="boss"){maxTurns=4;}
@@ -1067,7 +939,13 @@ function newGame() {
   if(mode==="blind"||mode==="hacker") maxTurns=6;
   if(mode==="mystery"){maxTurns=[3,4,5,6][Math.floor(Math.random()*4)];}
   if(mode==="reverse") maxTurns=4;
-  botCandidates=typeof ANSWERS!=="undefined"?[...ANSWERS]:[]; botTurns=0; botSolved=false; botBusy=false;
+  botCandidates=typeof ANSWERS!=="undefined"?[...ANSWERS]:[];
+  for(let i=botCandidates.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[botCandidates[i],botCandidates[j]]=[botCandidates[j],botCandidates[i]];}
+  botTurns=0; botSolved=false; botBusy=false;
+  const botDifficulty=document.getElementById("aiDifficulty")?.value||"medium";
+  const solveRanges={easy:[4,6],medium:[3,6],hard:[2,5],expert:[2,4]};
+  const [minBotTurns,maxBotTurns]=solveRanges[botDifficulty]||solveRanges.medium;
+  botPlannedSolveTurn=minBotTurns+Math.floor(Math.random()*(maxBotTurns-minBotTurns+1));
   guesses = [];
   current = "";
   gameOver = false;
@@ -1086,7 +964,6 @@ function newGame() {
 }
 document.addEventListener("keydown",e=>{
   if(document.getElementById("modal").classList.contains("show"))return;
-  if(!document.body.classList.contains("playing"))return;
   const target=e.target;
   // Let editable controls receive normal keyboard input (player name / room code).
   if(target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)))return;
@@ -1096,191 +973,13 @@ document.addEventListener("keydown",e=>{
   else if(e.key==="Backspace")pressKey("BACKSPACE");
   else if(/^[a-zA-Z]$/.test(e.key))pressKey(e.key.toUpperCase());
 });
-function switchToGame(mode,daily=false){
-  dailyMode=daily;
-  if(mode)document.getElementById("modeSelect").value=mode;
-  document.body.classList.add("playing");
-  document.getElementById("homeBtn").removeAttribute("aria-current");
-  document.getElementById("playBtn").setAttribute("aria-current","page");
-  newGame();
-  document.getElementById("gameScreen").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
-}
-function switchToHome(){
-  document.body.classList.remove("playing");
-  document.getElementById("homeBtn").setAttribute("aria-current","page");
-  document.getElementById("playBtn").removeAttribute("aria-current");
-  window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
-}
-function getRoomApiBase(){
-  const entered=document.getElementById("roomServerInput").value.trim();
-  let url;
-  try{url=new URL(entered||window.location.origin,window.location.href);}catch{throw new Error("Enter a valid room server URL.");}
-  if(!["http:","https:"].includes(url.protocol))throw new Error("The room server URL must use HTTP or HTTPS.");
-  return url.origin;
-}
-async function roomApi(path,options={},base=onlineRoom?.apiBase||getRoomApiBase()){
-  let serverOrigin;
-  try{
-    const url=new URL(base,window.location.href);
-    if(!["http:","https:"].includes(url.protocol))throw new Error();
-    serverOrigin=url.origin;
-  }catch{throw new Error("The room server URL must be a valid HTTP or HTTPS address.");}
-  const init={...options,headers:{...(options.headers||{})}};
-  if(init.body&&typeof init.body!=="string"){
-    init.headers["Content-Type"]="application/json";
-    init.body=JSON.stringify(init.body);
-  }
-  const response=await fetch(`${serverOrigin}/api${path}`,init);
-  let payload;
-  try{payload=await response.json();}catch{throw new Error(`Room server returned an invalid response (HTTP ${response.status}).`);}
-  if(!response.ok)throw new Error(payload.error||`Room server returned HTTP ${response.status}.`);
-  return payload;
-}
-async function loadCloudLeaderboard(){
-  const status=document.getElementById("cloudLeaderboardStatus");
-  if(!status)return;
-  try{
-    const result=await roomApi("/leaderboard",{},getRoomApiBase());
-    if(!Array.isArray(result.players))throw new Error("The room server returned invalid leaderboard data.");
-    renderCloudLeaderboard(result.players);
-    status.textContent=`Top ${result.players.length} of ${result.totalPlayers} guest profiles · online results only.`;
-  }catch(error){
-    status.textContent=`Cloud leaderboard unavailable: ${error.message}`;
-  }
-}
-document.getElementById("refreshCloudLeaderboard").addEventListener("click",loadCloudLeaderboard);
-function saveOnlineRoom(){
-  try{localStorage.setItem(ONLINE_ROOM_KEY,JSON.stringify(onlineRoom));}catch{}
-}
-function enterOnlineRoom(result,base){
-  onlineRoom={code:result.code,playerId:result.playerId,isHost:result.isHost,apiBase:base};
-  saveOnlineRoom();
-  document.getElementById("roomServerInput").value=base;
-  document.getElementById("roomCode").textContent=`Room code: ${onlineRoom.code} · Share this code with one player`;
-  document.getElementById("joinRoomInput").value=onlineRoom.code;
-  document.getElementById("joinRoomStatus").textContent="Room connected. Share the code with one other player; the duel starts when they join.";
-  document.getElementById("modeSelect").value="online";
-  switchToGame("online",false);
-  startRoomPolling();
-}
-function startRoomPolling(){
-  if(roomPollTimer)clearInterval(roomPollTimer);
-  if(!onlineRoom)return;
-  pollOnlineRoom();
-  roomPollTimer=setInterval(pollOnlineRoom,1500);
-}
-function renderOnlineBoard(state){
-  const signature=`${state.round}:${JSON.stringify(state.you.guesses)}`;
-  if(signature===lastOnlineSignature)return;
-  lastOnlineSignature=signature;
-  guesses=state.you.guesses.map(entry=>entry.word.toUpperCase());
-  current="";
-  turnsUsed=state.you.turnsUsed;
-  usedGuesses=new Set(guesses);
-  keyStates={};
-  buildBoard();
-  buildKeyboard();
-  state.you.guesses.forEach((entry,row)=>{
-    const word=entry.word.toUpperCase();
-    for(let column=0;column<5;column++){
-      const tile=document.getElementById(`tile-${row}-${column}`);
-      tile.textContent=word[column];
-      tile.classList.add("reveal",entry.result[column]);
-    }
-    updateKeyboard(word,entry.result);
-  });
-}
-function applyOnlineState(state){
-  if(!state||!state.you||!Array.isArray(state.you.guesses))throw new Error("Room server sent incomplete game state.");
-  lastOnlineState=state;
-  if(state.finished){
-    const resultKey=`${state.code}:${state.round}`;
-    if(lastCloudLeaderboardRound!==resultKey){
-      lastCloudLeaderboardRound=resultKey;
-      loadCloudLeaderboard();
-    }
-  }
-  renderOnlineBoard(state);
-  gameOver=!state.started||state.finished||state.you.turnsUsed>=6;
-  hintBtn.disabled=true;
-  const panel=document.getElementById("onlineGamePanel");
-  panel.style.display=activeMode==="online"?"block":"none";
-  document.getElementById("onlineRoomStatus").textContent=`Room ${state.code} · Round ${state.round}`;
-  const players=document.getElementById("onlinePlayers");
-  players.replaceChildren();
-  state.players.forEach(player=>{
-    const row=document.createElement("span");
-    row.className="pill";
-    const result=player.isYou?"You":player.name;
-    const progress=player.isWinner?"Winner":player.finished?"No guesses left":`${player.turnsUsed}/6 guesses`;
-    row.textContent=`${result} · ${progress}`;
-    players.appendChild(row);
-  });
-  if(state.finished){
-    document.getElementById("newBtn").textContent=onlineRoom.isHost?"↻ Start rematch":"↩ Back home";
-    if(state.youWon)setStatus(`🏆 You solved it first! The word was ${state.answer}.`);
-    else if(state.winnerName)setStatus(`🤝 ${state.winnerName} solved it first. The word was ${state.answer}.`);
-    else setStatus(`🤝 Both players used all six guesses. The word was ${state.answer}.`);
-  }else{
-    document.getElementById("newBtn").textContent="↩ Room home";
-    if(!state.started)setStatus("🌐 Waiting for another player to join this room…");
-    else if(state.you.turnsUsed>=6)setStatus("⏳ No guesses left for you. Waiting for the other player…");
-    else setStatus(`🌐 Online duel · ${6-state.you.turnsUsed} guesses left. First to solve wins!`);
-  }
-}
-async function pollOnlineRoom(){
-  if(!onlineRoom||roomPollBusy)return;
-  roomPollBusy=true;
-  try{
-    const state=await roomApi(`/rooms/${encodeURIComponent(onlineRoom.code)}`,{headers:{Authorization:`Bearer ${onlineRoom.playerId}`}},onlineRoom.apiBase);
-    if(activeMode==="online")applyOnlineState(state);
-    else lastOnlineState=state;
-  }catch(error){
-    document.getElementById("joinRoomStatus").textContent=`Room connection issue: ${error.message}`;
-    if(activeMode==="online")setStatus(`⚠️ Room connection issue: ${error.message}`);
-  }finally{roomPollBusy=false;}
-}
-async function submitOnlineGuess(guess){
-  if(!onlineRoom){setStatus("Create or join an online room first.");return;}
-  const epoch=gameEpoch;
-  submitting=true;
-  try{
-    const state=await roomApi(`/rooms/${encodeURIComponent(onlineRoom.code)}/guess`,{method:"POST",headers:{Authorization:`Bearer ${onlineRoom.playerId}`},body:{playerId:onlineRoom.playerId,guess}},onlineRoom.apiBase);
-    if(epoch!==gameEpoch)return;
-    applyOnlineState(state);
-  }catch(error){
-    if(epoch===gameEpoch)setStatus(`⚠️ ${error.message}`);
-  }finally{submitting=false;}
-}
-async function restartOnlineRoom(){
-  if(!onlineRoom){setStatus("Create or join an online room first.");return;}
-  if(!onlineRoom.isHost){switchToHome();return;}
-  try{
-    const state=await roomApi(`/rooms/${encodeURIComponent(onlineRoom.code)}/restart`,{method:"POST",headers:{Authorization:`Bearer ${onlineRoom.playerId}`},body:{playerId:onlineRoom.playerId}},onlineRoom.apiBase);
-    lastOnlineSignature="";
-    applyOnlineState(state);
-  }catch(error){setStatus(`⚠️ ${error.message}`);}
-}
-document.getElementById("homeBtn").addEventListener("click",switchToHome);
-document.getElementById("playBtn").addEventListener("click",()=>switchToGame(null,false));
-document.getElementById("heroPlayBtn").addEventListener("click",()=>switchToGame(document.getElementById("modeSelect").value,false));
-document.getElementById("heroDailyBtn").addEventListener("click",()=>playDailyWord());
-document.querySelectorAll(".mode-card[data-mode]").forEach(card=>card.addEventListener("click",()=>switchToGame(card.dataset.mode,false)));
-document.getElementById("themeToggle").addEventListener("click",()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark"));
-document.getElementById("newBtn").addEventListener("click",()=>{
-  if(activeMode==="online"){
-    if(lastOnlineState?.finished)restartOnlineRoom();
-    else switchToHome();
-    return;
-  }
-  dailyMode=false;newGame();
-});
+document.getElementById("newBtn").addEventListener("click",newGame);
 hintBtn.addEventListener("click",giveHint);
 document.getElementById("helpBtn").addEventListener("click",()=>showModal("HOW TO PLAY","Guess the hidden five-letter word in six tries. Green = right letter and spot. Yellow = right letter, wrong spot. Grey = letter not in the word. Invalid guesses and repeated guesses do not use a turn. Hints can be used more than once, but you must make one guess between hints. Each hint uses one of your six turns and clears that row. After a hint, make one valid guess before using another. Invalid and repeated guesses do not use a turn. Try to win without hints to build your no-hint streak!"));
 document.getElementById("closeModal").addEventListener("click",()=>document.getElementById("modal").classList.remove("show"));
 document.getElementById("modal").addEventListener("click",e=>{if(e.target.id==="modal")e.currentTarget.classList.remove("show");});
 
-document.getElementById("modeSelect").addEventListener("change",()=>{dailyMode=false;newGame();});
+document.getElementById("modeSelect").addEventListener("change",()=>newGame());
 const aiDifficultySelect=document.getElementById("aiDifficulty");
 const difficultyDescriptions={easy:"Easy · more unpredictable guesses",medium:"Medium · balanced opponent",hard:"Hard · narrows choices faster",expert:"Expert · strongest candidate pool"};
 try{
@@ -1301,56 +1000,35 @@ document.getElementById("rematchBtn")?.addEventListener("click",()=>{document.ge
 for(const id of ["avatarSelect","frameSelect","titleSelect"])document.getElementById(id)?.addEventListener("change",applyProfileStyle);
 
 document.getElementById("saveProfile").addEventListener("click",()=>{arcadeData.name=document.getElementById("profileName").value.trim().slice(0,18)||"Player";saveArcade();setStatus(`Welcome to FlipIt, ${arcadeData.name}! 🎮`)});
-const ROOM_SERVER_KEY="flipit_room_server_v1";
-try{document.getElementById("roomServerInput").value=onlineRoom?.apiBase||localStorage.getItem(ROOM_SERVER_KEY)||"";}catch{}
-if(onlineRoom){
-  document.getElementById("modeSelect").value="online";
-  document.getElementById("roomCode").textContent=`Room code: ${onlineRoom.code} · Reconnecting`;
-  document.getElementById("joinRoomStatus").textContent="Reconnecting to your previous room…";
-}
-document.getElementById("roomServerInput").addEventListener("change",e=>{try{localStorage.setItem(ROOM_SERVER_KEY,e.currentTarget.value.trim());}catch{}loadCloudLeaderboard();});
-document.getElementById("roomBtn").addEventListener("click",async()=>{
-  const button=document.getElementById("roomBtn");
-  const status=document.getElementById("joinRoomStatus");
-  button.disabled=true;
-  status.textContent="Connecting to the room server…";
-  try{
-    const base=getRoomApiBase();
-    const result=await roomApi("/rooms",{method:"POST",body:{name:document.getElementById("profileName").value.trim()||"Player",profileId:cloudProfileId}},base);
-    enterOnlineRoom(result,base);
-  }catch(error){status.textContent=`⚠️ Could not create room: ${error.message}`;}
-  finally{button.disabled=false;}
+let activeRoomCode="";
+document.getElementById("roomBtn").addEventListener("click",()=>{
+  activeRoomCode=Math.random().toString(36).slice(2,8).toUpperCase();
+  document.getElementById("roomCode").textContent=`Room code: ${activeRoomCode} · Local pass-and-play`;
+  document.getElementById("joinRoomStatus").textContent="Room created! Enter this code below to join on this same device.";
+  document.getElementById("joinRoomInput").value="";
 });
-async function copyRoomCode(){
-  const status=document.getElementById(activeMode==="online"?"onlineRoomStatus":"joinRoomStatus");
-  if(!onlineRoom){status.textContent="Create or join a room before copying a code.";return;}
-  try{
-    await navigator.clipboard.writeText(onlineRoom.code);
-    status.textContent=`Room ${onlineRoom.code} · Code copied`;
-  }catch{
-    status.textContent=`Copy this code and send it to your opponent: ${onlineRoom.code}`;
-  }
-}
-for(const id of ["copyRoomCodeBtn","copyOnlineCodeBtn"])document.getElementById(id).addEventListener("click",copyRoomCode);
-document.getElementById("joinRoomBtn").addEventListener("click",async()=>{
+document.getElementById("joinRoomBtn").addEventListener("click",()=>{
   const entered=document.getElementById("joinRoomInput").value.trim().toUpperCase();
   const status=document.getElementById("joinRoomStatus");
   if(!entered){status.textContent="⚠️ Enter a room code first.";document.getElementById("joinRoomInput").focus();return;}
   if(!/^[A-Z0-9]{6}$/.test(entered)){status.textContent="⚠️ Room codes must be 6 letters or numbers.";return;}
-  const button=document.getElementById("joinRoomBtn");
-  button.disabled=true;
-  status.textContent="Joining the room…";
-  try{
-    const base=getRoomApiBase();
-    const result=await roomApi(`/rooms/${encodeURIComponent(entered)}/join`,{method:"POST",body:{name:document.getElementById("profileName").value.trim()||"Player",profileId:cloudProfileId}},base);
-    enterOnlineRoom(result,base);
-  }catch(error){status.textContent=`⚠️ Could not join room: ${error.message}`;}
-  finally{button.disabled=false;}
+  if(!activeRoomCode){status.textContent="⚠️ No room is active on this device. Create a room first.";return;}
+  if(entered!==activeRoomCode){status.textContent="❌ Room code not found. Check the code and try again.";return;}
+  status.textContent=`✅ Joined room ${activeRoomCode}! Pass-and-play is ready on this device.`;
 });
 document.getElementById("joinRoomInput").addEventListener("keydown",e=>{
   if(e.key==="Enter"){e.preventDefault();document.getElementById("joinRoomBtn").click();}
 });
 document.getElementById("themeBtn").addEventListener("click",()=>{arcadeData.neon=!arcadeData.neon;document.body.classList.toggle("neon-mode",arcadeData.neon);saveArcade()});
+const appearanceBtn=document.getElementById("appearanceBtn");
+function setAppearance(mode){
+  const light=mode==="light";
+  document.body.classList.toggle("light-mode",light);
+  if(appearanceBtn){appearanceBtn.textContent=light?"🌙 Dark":"☀️ Light";appearanceBtn.setAttribute("aria-label",light?"Switch to dark mode":"Switch to light mode");}
+  try{localStorage.setItem("flipitAppearance",light?"light":"dark");}catch{}
+}
+try{setAppearance(localStorage.getItem("flipitAppearance")==="light"?"light":"dark");}catch{setAppearance("dark");}
+appearanceBtn?.addEventListener("click",()=>setAppearance(document.body.classList.contains("light-mode")?"dark":"light"));
 document.getElementById("eventBtn").addEventListener("click",()=>{document.getElementById("eventText").textContent="🎯 Weekly event: Double XP Weekend — wins earn bonus XP!"});
 document.getElementById("soundBtn").addEventListener("click",e=>{const on=e.currentTarget.textContent.includes("off");e.currentTarget.textContent=`Sound: ${on?"on":"off"}`;document.getElementById("eventText").textContent=on?"🔊 Sound preference enabled (browser audio cues are not yet connected).":"🔇 Sound preference disabled."});
 
@@ -1374,8 +1052,9 @@ function applyProfileStyle(){
   }
   const titleSelect=document.getElementById("titleSelect");
   const titleUnlocks={rookie:0,wizard:5,legend:15,streak:8,brain:12,royal:20,mythic:30,champion:40,cosmic:60};
+  const titleNames={rookie:"Rookie",wizard:"Word Wizard",legend:"Flip Legend",streak:"Streak Master",brain:"Brainiac",royal:"Royal Flipper",mythic:"Mythical Mind",champion:"Word Champion",cosmic:"Cosmic Genius",tryhard:"Try Hard"};
   if(titleSelect){
-    [...titleSelect.options].forEach(o=>{const need=titleUnlocks[o.value]??0;o.disabled=noHintWins<need;});
+    [...titleSelect.options].forEach(o=>{const need=titleUnlocks[o.value]??0;o.disabled=o.value==="tryhard"?(extraData.perfect||0)<5:noHintWins<need;});
     if(titleSelect.selectedOptions[0]?.disabled)titleSelect.value="rookie";
   }
   const unlockNote=document.getElementById("cosmeticUnlockNote");
@@ -1387,18 +1066,62 @@ function applyProfileStyle(){
   if(profile){profile.style.borderColor=frame==="gold"?"#eab308":frame==="rainbow"?"#d946ef":frame==="neon"?"#22d3ee":"";profile.style.boxShadow=frame==="neon"?"0 0 12px #22d3ee":frame==="rainbow"?"0 0 12px #d946ef":"none";}
   document.body.classList.toggle("rainbow-keys",frame==="rainbow");document.body.classList.toggle("gold-frame",frame==="gold");
   const avatar=avatarSelect?.value||"😎";const name=document.querySelector(".brand-copy h1");
-  if(name){const title=titleSelect?.value||"rookie";const titles={rookie:"Rookie",wizard:"Word Wizard",legend:"Flip Legend",streak:"Streak Master",brain:"Brainiac",royal:"Royal Flipper",mythic:"Mythical Mind",champion:"Word Champion",cosmic:"Cosmic Genius"};name.textContent=`${avatar} FLIPIT · ${titles[title]||"Rookie"}`;}
+  if(name){const title=titleSelect?.value||"rookie";const titles={rookie:"Rookie",wizard:"Word Wizard",legend:"Flip Legend",streak:"Streak Master",brain:"Brainiac",royal:"Royal Flipper",mythic:"Mythical Mind",champion:"Word Champion",cosmic:"Cosmic Genius",tryhard:"Try Hard"};name.textContent=`${avatar} FLIPIT · ${titles[title]||"Rookie"}`;}
   const info=document.getElementById("challengeInfo");if(info)info.textContent=`📅 Daily wins: ${extraData.dailyWins||0} · ⚡ Lightning best: ${extraData.lightningBest||0} · 🤖 AI matches: ${extraData.botMatches||0}`;
 }
-function playDailyWord(){switchToGame("classic",true);setStatus("📅 DAILY WORD · Everyone gets today's same secret word. Good luck!");}
-function awardExtras(){perfectGuesses=turnsUsed===1?perfectGuesses+1:perfectGuesses;comboWins++;if(turnsUsed>=maxTurns-1){arcadeData.xp+=20;setStatus("🔥 COMEBACK BONUS! +20 XP for winning under pressure!");}if(dailyMode)extraData.dailyWins=(extraData.dailyWins||0)+1;const weekend=[0,6].includes(new Date().getDay());let bonus=turnsUsed===1?25:0;if(weekend)bonus*=2;arcadeData.xp+=bonus;saveArcade();extraData.perfect= (extraData.perfect||0)+(turnsUsed===1?1:0);extraData.combo=comboWins;saveExtra();updateChallengePanel();}
+function renderAchievements(){
+  const host=document.getElementById("achievementList");if(!host)return;
+  const perfect=extraData.perfect||0;
+  const items=[
+    {id:"firstTry",icon:"🏆",name:"First Try",desc:"Solve a word in exactly one guess",unlocked:!!extraData.firstTryUnlocked},
+    {id:"tryHard",icon:"💪",name:"Try Hard",desc:"Get 5 first-try wins · unlocks the Try Hard title",unlocked:perfect>=5}
+  ];
+  host.innerHTML=items.map(a=>`<div class="achievement-item ${a.unlocked?"unlocked":""}"><span class="medal">${a.unlocked?a.icon:"🔒"}</span><div><strong>${a.name} ${a.unlocked?"✓":""}</strong><small>${a.desc}</small></div></div>`).join("");
+}
+function unlockFirstTryRewards(){
+  const isNewUnlock=!extraData.firstTryUnlocked;
+  extraData.perfect=(extraData.perfect||0)+1;
+  saveExtra();applyProfileStyle();renderAchievements();
+  return isNewUnlock;
+}
+function showPerfectCutscene(isNewUnlock){
+  const cut=document.getElementById("perfectCutscene");if(!cut)return;
+  cut.classList.add("show");cut.setAttribute("aria-hidden","false");
+  let advanced=false;
+  const go=()=>{
+    if(advanced)return;advanced=true;
+    cut.classList.remove("show");cut.setAttribute("aria-hidden","true");
+    if(isNewUnlock)showFirstTryUnlockCutscene();
+    else revealAchievements();
+  };
+  document.getElementById("perfectContinue").onclick=go;
+  setTimeout(go,6200);
+}
+function showFirstTryUnlockCutscene(){
+  const cut=document.getElementById("firstTryUnlockCutscene");if(!cut){extraData.firstTryUnlocked=true;saveExtra();renderAchievements();revealAchievements();return;}
+  cut.classList.add("show");cut.setAttribute("aria-hidden","false");
+  let finished=false;
+  const finish=()=>{
+    if(finished)return;finished=true;
+    cut.classList.remove("show");cut.setAttribute("aria-hidden","true");
+    extraData.firstTryUnlocked=true;saveExtra();renderAchievements();revealAchievements();
+  };
+  cut.querySelector(".unlock-continue").onclick=finish;
+  setTimeout(finish,6200);
+}
+function revealAchievements(){
+  const section=document.getElementById("achievementsSection");
+  if(section){section.scrollIntoView({behavior:"smooth",block:"center"});section.classList.add("perfect-achievement-arrival");setTimeout(()=>section.classList.remove("perfect-achievement-arrival"),1800);}
+}
+function playDailyWord(){dailyMode=true;document.getElementById("modeSelect").value="classic";newGame();setStatus("📅 DAILY WORD · Everyone gets today's same secret word. Good luck!");}
+function awardExtras(){perfectGuesses=turnsUsed===1?perfectGuesses+1:perfectGuesses;comboWins++;if(turnsUsed>=maxTurns-1){arcadeData.xp+=20;setStatus("🔥 COMEBACK BONUS! +20 XP for winning under pressure!");}if(dailyMode)extraData.dailyWins=(extraData.dailyWins||0)+1;const weekend=[0,6].includes(new Date().getDay());let bonus=turnsUsed===1?25:0;if(weekend)bonus*=2;arcadeData.xp+=bonus;extraData.combo=comboWins;saveExtra();updateChallengePanel();}
 
-loadCloudLeaderboard();
 renderArcade();
 renderLeaderboard();
 applyProfileStyle();
+renderAchievements();
+document.getElementById("perfectContinue")?.addEventListener("click",()=>{});
 newGame();
-if(onlineRoom)startRoomPolling();
 
 // Drive the intro progress readout and short launch messages in sync with the reveal.
 (function runFlipitIntroLoader(){
@@ -1408,7 +1131,7 @@ if(onlineRoom)startRoomPolling();
   const percent = document.getElementById('introPercent');
   const caption = document.getElementById('introCaption');
   const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const duration = reducedMotion ? 500 : 2750;
+  const duration = reducedMotion ? 250 : 4050;
   const stages = [
     [0.00, 'BOOTING THE WORD GRID'],
     [0.22, 'POWERING UP LETTER TILES'],
@@ -1429,6 +1152,95 @@ if(onlineRoom)startRoomPolling();
     if (progress < 1) requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
+})();
+
+/* FlipIt owner controls v2.
+   SHA-256 verification, attempt throttling and idle auto-lock are deterrents only.
+   A browser-only page cannot securely prove who the owner is. */
+(()=>{
+  const $=id=>document.getElementById(id);
+  const card=$("ownerCard"), login=$("ownerLogin"), panel=$("ownerPanel");
+  const msg=$("ownerMessage"), powerMsg=$("ownerPowerMessage"), pass=$("ownerPassword");
+  if(!card||!login||!panel||!pass)return;
+  const SALT="FlipIt-owner-v2:";
+  const PASSWORD_HASH="59f2783424851d8af003dcba528a3aae690e9cccc2ae82722863cccdef344de1";
+  const IDLE_LIMIT=5*60*1000, MAX_ATTEMPTS=5, LOCKOUT=30*1000;
+  let attempts=0, blockedUntil=0, idleTimer=null, unlocked=false;
+  card.hidden=true;
+
+  const hex=bytes=>Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,"0")).join("");
+  const hashPassword=async value=>{
+    if(!globalThis.crypto?.subtle)throw new Error("Secure password checking is unavailable in this browser.");
+    const data=new TextEncoder().encode(SALT+value);
+    return hex(await crypto.subtle.digest("SHA-256",data));
+  };
+  const lock=()=>{
+    unlocked=false;clearTimeout(idleTimer);idleTimer=null;
+    panel.hidden=true;login.hidden=true;card.hidden=true;pass.value="";
+    if(powerMsg)powerMsg.textContent="🔒 Owner panel locked.";
+  };
+  const startIdleTimer=()=>{
+    clearTimeout(idleTimer);
+    if(unlocked)idleTimer=setTimeout(()=>lock(),IDLE_LIMIT);
+  };
+  const openGate=()=>{
+    if(Date.now()<blockedUntil){
+      msg.textContent=`⏳ Too many attempts. Try again in ${Math.ceil((blockedUntil-Date.now())/1000)} seconds.`;
+      card.hidden=false;login.hidden=false;panel.hidden=true;return;
+    }
+    card.hidden=false;panel.hidden=true;login.hidden=false;msg.textContent="";pass.value="";pass.focus();
+  };
+  document.addEventListener("keydown",e=>{
+    if(e.ctrlKey&&e.shiftKey&&e.key.toLowerCase()==="o"){
+      e.preventDefault();if(unlocked){startIdleTimer();return;}openGate();
+    }
+    if(e.key==="Escape"&&!card.hidden&&!unlocked)lock();
+    if(unlocked)startIdleTimer();
+  });
+  ["pointerdown","pointermove","click","touchstart"].forEach(type=>document.addEventListener(type,()=>{
+    if(unlocked)startIdleTimer();},{passive:true}));
+
+  $("ownerTab")?.addEventListener("click",()=>{
+    if(unlocked){startIdleTimer();return;}
+    login.hidden=!login.hidden;if(!login.hidden)pass.focus();
+  });
+  $("ownerLoginBtn")?.addEventListener("click",async()=>{
+    if(Date.now()<blockedUntil){openGate();return;}
+    const button=$("ownerLoginBtn");button.disabled=true;
+    try{
+      const entered=await hashPassword(pass.value||"");
+      if(entered===PASSWORD_HASH){
+        attempts=0;unlocked=true;login.hidden=true;panel.hidden=false;
+        msg.textContent="";powerMsg.textContent="🔓 Owner powers enabled. Auto-locks after 5 minutes idle.";
+        pass.value="";startIdleTimer();
+      }else{
+        attempts++;pass.value="";pass.focus();
+        if(attempts>=MAX_ATTEMPTS){blockedUntil=Date.now()+LOCKOUT;attempts=0;msg.textContent="🚫 Too many incorrect attempts. Locked for 30 seconds.";}
+        else msg.textContent=`❌ Incorrect password. ${MAX_ATTEMPTS-attempts} attempt(s) remaining.`;
+      }
+    }catch(err){msg.textContent="⚠️ "+(err.message||"Password check failed.");}
+    finally{button.disabled=false;}
+  });
+  pass.addEventListener("keydown",e=>{if(e.key==="Enter")$("ownerLoginBtn").click();});
+
+  $("ownerRevealWord")?.addEventListener("click",()=>{
+    if(!secretWord){powerMsg.textContent="Start a game first.";return;}
+    powerMsg.textContent="👁️ Secret word: "+secretWord;startIdleTimer();
+  });
+  $("ownerRevealLetter")?.addEventListener("click",()=>{
+    if(!secretWord){powerMsg.textContent="Start a game first.";return;}
+    const pos=Math.min(Math.max(turnsUsed,0),4);
+    powerMsg.textContent=`🔎 Letter ${pos+1}: ${secretWord[pos]}`;startIdleTimer();
+  });
+  $("ownerAddXp")?.addEventListener("click",()=>{
+    arcadeData.xp=(arcadeData.xp||0)+500;saveArcade();powerMsg.textContent="✨ Added 500 XP!";startIdleTimer();
+  });
+  $("ownerUnlockRewards")?.addEventListener("click",()=>{
+    extraData.firstTryUnlocked=true;extraData.perfect=Math.max(5,extraData.perfect||0);
+    saveExtra();applyProfileStyle();renderAchievements();
+    powerMsg.textContent="🏆 First Try and Try Hard achievements unlocked!";startIdleTimer();
+  });
+  $("ownerHidePanel")?.addEventListener("click",lock);
 })();
 </script>
 </body>
