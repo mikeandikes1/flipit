@@ -243,6 +243,106 @@ body.gold-frame .tile.correct{background:linear-gradient(135deg,#facc15,#a16207)
 .room-join-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
 .room-join-row input{flex:1;min-width:180px;max-width:100%;box-sizing:border-box}
 #joinRoomInput{text-transform:uppercase}
+
+/* Refreshed responsive light-first layout */
+:root{
+  color-scheme:light;
+  --bg:#f4f7fb;--panel:#fff;--line:#e1e7ef;--text:#172033;--muted:#667085;
+  --green:#2d9a64;--yellow:#d6a52c;--gray:#929baa;--accent:#5a59e8;
+  --shadow:0 12px 32px rgba(27,39,66,.08);
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#111827;--panel:#1b2433;--line:#303d50;--text:#edf3ff;--muted:#a9b5c8;
+  --green:#398b5c;--yellow:#b5962e;--gray:#596477;--accent:#9a91ff;
+  --shadow:0 12px 32px rgba(0,0,0,.2);
+}
+body{display:block;min-height:100vh;background:radial-gradient(ellipse at 50% -18%,#e7eaff 0%,var(--bg) 58%);color:var(--text);transition:background .2s,color .2s}
+:root[data-theme="dark"] body{background:radial-gradient(ellipse at 50% -18%,#263349 0%,var(--bg) 58%)}
+.app{width:min(100%,1080px);margin:0 auto;padding:24px clamp(16px,4vw,36px) 48px}
+header{position:relative;border:0;border-bottom:1px solid var(--line);padding:4px 0 18px}
+.brand-copy h1{font-size:clamp(22px,3vw,30px);letter-spacing:1.5px}
+.sub{letter-spacing:1.2px}
+.top-nav{display:flex;align-items:center;gap:8px;margin-left:auto}
+.top-nav button,.iconbtn{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:11px;padding:9px 13px;font:inherit;font-weight:750;cursor:pointer;box-shadow:0 2px 6px rgba(27,39,66,.04)}
+.top-nav button[aria-current="page"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.home-screen{padding:26px 0 8px}
+.home-hero{position:relative;overflow:hidden;padding:clamp(24px,5vw,48px);border:1px solid #dfe3ff;border-radius:26px;background:linear-gradient(125deg,#fff 5%,#f0f1ff 62%,#e7f7ef);box-shadow:var(--shadow)}
+:root[data-theme="dark"] .home-hero{border-color:var(--line);background:linear-gradient(125deg,#1b2433,#28294c 62%,#19362d)}
+.home-kicker{display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border-radius:99px;background:#ececff;color:#4d4bd0;font-size:11px;font-weight:850;letter-spacing:.1em;text-transform:uppercase}
+:root[data-theme="dark"] .home-kicker{background:#36345f;color:#c7c3ff}
+.home-hero h2{max-width:650px;margin:17px 0 10px;font-size:clamp(32px,6vw,58px);line-height:1.02;letter-spacing:-.045em}
+.home-hero p{max-width:560px;color:var(--muted);font-size:16px;line-height:1.6;margin:0}
+.home-hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.home-hero .action{padding:12px 18px}
+.home-hero .action.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.home-section{margin:28px 0}
+.home-section-heading{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:0 0 13px}
+.home-section-heading h2{font-size:20px;margin:0}
+.home-section-heading p{font-size:12px;color:var(--muted);margin:0}
+.mode-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.mode-card{min-height:138px;text-align:left;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:17px;color:var(--text);cursor:pointer;box-shadow:0 4px 14px rgba(27,39,66,.04);transition:transform .15s,border-color .15s,box-shadow .15s}
+.mode-card:hover,.mode-card:focus-visible{transform:translateY(-2px);border-color:var(--accent);box-shadow:var(--shadow);outline:none}
+.mode-card .mode-icon{display:block;font-size:23px;margin-bottom:12px}
+.mode-card strong,.mode-card small{display:block}
+.mode-card strong{font-size:14px}
+.mode-card small{color:var(--muted);line-height:1.45;margin-top:5px}
+#gameScreen{max-width:660px;margin:22px auto 0;padding:20px clamp(12px,3vw,28px);border:1px solid var(--line);border-radius:22px;background:var(--panel);box-shadow:var(--shadow)}
+body:not(.playing) #gameScreen{display:none}
+body.playing #homeScreen,body.playing #leaderboard,body.playing #arcadeHub{display:none}
+body.playing #gameScreen{display:block}
+.status{min-height:44px}
+.board{grid-template-columns:repeat(5,min(14vw,62px));gap:8px;margin:14px auto 22px}
+.tile{width:min(14vw,62px);height:min(14vw,62px);background:var(--panel);border-color:#d6dce6;color:var(--text)}
+:root[data-theme="dark"] .tile{border-color:#465368;background:#182131}
+.key{background:#e2e7ef;color:#263247;box-shadow:0 3px 0 #c4ccd8}
+:root[data-theme="dark"] .key{background:#424e62;color:#fff;box-shadow:0 3px 0 #2b3546}
+.key.absent{background:#c9ced7;color:#fff}
+:root[data-theme="dark"] .key.absent{background:#3e444b;color:#c4c9d0}
+.actions .action.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.leaderboard,.arcade{max-width:none;margin:28px 0 0;background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:20px}
+.leaderboard h2,.arcade h2{font-size:20px;letter-spacing:0;margin:0 0 14px}
+.leader-stats div{background:var(--bg)}
+.leader-stats strong{color:var(--text)}
+.leader-stats span{color:var(--muted)}
+.player-leaderboard{margin-top:20px;text-align:left}
+.player-leaderboard h3{margin:0 0 9px;font-size:14px}
+.player-rank-list{display:grid;gap:7px}
+.player-rank-entry{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.player-rank-position{font-size:13px;font-weight:900;color:var(--accent)}
+.player-rank-name{min-width:0;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.player-rank-score{font-size:11px;color:var(--muted);text-align:right}
+#onlineGamePanel{display:none;margin:0 auto 14px;max-width:520px;width:100%;text-align:left}
+#onlinePlayers{display:grid;gap:6px;margin-top:8px}
+#onlinePlayers .pill{display:flex;justify-content:space-between}
+.leader-note{line-height:1.5}
+.arcade{background:var(--panel)}
+.arcade-grid{gap:12px}
+.arcade-card{background:var(--bg);border-color:var(--line);border-radius:14px;padding:14px}
+.arcade select,.arcade input{background:var(--panel);color:var(--text);border-color:var(--line)}
+.arcade button{background:#ececff;color:#4442c8;border-color:#d5d4ff}
+:root[data-theme="dark"] .arcade button{background:#36345f;color:#d5d2ff;border-color:#55518d}
+.pill{background:#ececff;color:#4c4a75}
+:root[data-theme="dark"] .pill{background:#30394a;color:#e8edf2}
+.modal{background:var(--panel);color:var(--text);box-shadow:var(--shadow)}
+.room-join-row{align-items:stretch}
+.app footer{padding-top:24px;color:var(--muted);text-align:center;font-size:11px}
+@media(max-width:760px){.mode-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){
+  .app{padding-top:14px}header{flex-wrap:wrap}.brand-copy{flex:1 1 auto}.top-nav{order:3;width:100%;justify-content:center;gap:7px}.top-nav button{padding:8px 12px;font-size:12px}
+  .home-hero{border-radius:20px}.mode-card{min-height:126px;padding:13px}
+  .player-rank-entry{grid-template-columns:26px minmax(0,1fr);}.player-rank-score{grid-column:2;text-align:left}
+  #gameScreen{padding:14px 10px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+#introSplash{animation:introExit .35s cubic-bezier(.72,0,.18,1) 2.7s forwards}
+main.app{animation:gameReveal .5s cubic-bezier(.2,.8,.2,1) 2.95s forwards}
+@media(prefers-reduced-motion:reduce){
+  #introSplash{animation:introExit .2s ease .4s forwards}
+  main.app{animation:gameReveal .3s ease .55s forwards}
+}
 </style>
 </head>
 <body>
@@ -268,10 +368,37 @@ body.gold-frame .tile.correct{background:linear-gradient(135deg,#facc15,#a16207)
 <main class="app">
   <header>
     <div class="brand-copy"><div><h1>FLIPIT</h1><div class="sub">FIVE LETTER WORD GAME</div></div></div>
+    <nav class="top-nav" aria-label="Main navigation">
+      <button id="homeBtn" type="button" aria-current="page">Home</button>
+      <button id="playBtn" type="button">Play</button>
+    </nav>
     <button class="iconbtn" id="helpBtn" aria-label="How to play">ⓘ</button>
+    <button class="iconbtn" id="themeToggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">☾</button>
   </header>
+  <section class="home-screen" id="homeScreen" aria-labelledby="homeTitle">
+    <div class="home-hero">
+      <span class="home-kicker">✨ A fresh word every round</span>
+      <h2 id="homeTitle">Flip a few letters.<br>Find the word.</h2>
+      <p>Pick a mode, read the clues, and see how many guesses it takes. Your games and personal records stay on this device.</p>
+      <div class="home-hero-actions">
+        <button class="action primary" id="heroPlayBtn" type="button">▶ Start playing</button>
+        <button class="action" id="heroDailyBtn" type="button">📅 Daily word</button>
+      </div>
+    </div>
+    <section class="home-section" aria-labelledby="modeHeading">
+      <div class="home-section-heading"><h2 id="modeHeading">Choose your challenge</h2><p>More modes in the game settings below</p></div>
+      <div class="mode-cards">
+        <button class="mode-card" type="button" data-mode="classic"><span class="mode-icon">🟩</span><strong>Classic</strong><small>Six guesses. The original FlipIt.</small></button>
+        <button class="mode-card" type="button" data-mode="genius"><span class="mode-icon">🧠</span><strong>Genius</strong><small>Crack the word in four guesses.</small></button>
+        <button class="mode-card" type="button" data-mode="ai"><span class="mode-icon">🤖</span><strong>Bot battle</strong><small>Race the AI to the answer.</small></button>
+        <button class="mode-card" type="button" data-mode="lightning"><span class="mode-icon">⚡</span><strong>Lightning</strong><small>How many words in two minutes?</small></button>
+      </div>
+    </section>
+  </section>
+  <section id="gameScreen" aria-label="Game">
   <div class="status" id="status" aria-live="polite">Guess the secret word. Good luck! ✨</div>
   <div class="arcade-card" id="botCard" style="display:none; margin: 0 auto 14px; max-width: 520px; width: 100%; text-align: left; border: 1px solid var(--accent, #7c5cff);"><strong>🤖 AI opponent</strong><small id="botStatus">The bot is ready to compete!</small><div class="pillrow"><span class="pill" id="botScore">Bot: 0 guesses</span><span class="pill" id="playerScore">You: 0 guesses</span></div></div>
+  <div class="arcade-card" id="onlineGamePanel"><strong>🌐 Online room duel</strong><small id="onlineRoomStatus">Connecting to room…</small><button class="action" id="copyOnlineCodeBtn" type="button">Copy room code</button><div id="onlinePlayers"></div></div>
   <div class="arcade-card" id="challengePanel" style="display:none;margin:0 auto 14px;max-width:520px;width:100%;text-align:left"><strong id="challengeTitle">⚡ Challenge</strong><small id="challengeStatus">Ready!</small><div class="pillrow"><span class="pill" id="timerReadout">⏱️ 02:00</span><span class="pill" id="comboReadout">🔥 Combo x0</span><span class="pill" id="perfectReadout">⭐ Perfect guesses: 0</span></div></div>
   <section class="board" id="board" aria-label="Word grid"></section>
   <section class="keyboard" id="keyboard" aria-label="On-screen keyboard"></section>
@@ -285,8 +412,9 @@ body.gold-frame .tile.correct{background:linear-gradient(135deg,#facc15,#a16207)
     <span><i class="dot" style="background:var(--gray)"></i>Not in word</span>
   </div>
   <div class="small">Six turns total. Try not to use hints — win without them to build your streak! 🔥</div>
+  </section>
   <section class="leaderboard" aria-label="No-hint win leaderboard">
-    <h2>🏆 No-Hint Leaderboard</h2>
+    <h2>🏆 Player leaderboard</h2>
     <div class="leader-stats">
       <div><strong id="currentStreak">0</strong><span>Current streak</span></div>
       <div><strong id="bestStreak">0</strong><span>Best streak</span></div>
@@ -294,13 +422,18 @@ body.gold-frame .tile.correct{background:linear-gradient(135deg,#facc15,#a16207)
       <div><strong id="gamesPlayed">0</strong><span>Games played</span></div>
     </div>
     <p class="leader-note">Win without using a hint to grow your streak. A hinted win or a loss resets it.</p>
+    <div class="player-leaderboard">
+      <h3>Top players on this device</h3>
+      <div id="playerRankList" class="player-rank-list" aria-live="polite"></div>
+    </div>
+    <p class="leader-note">Scores are saved in this browser. jsDelivr can distribute a public leaderboard file, but it cannot accept score submissions; a global leaderboard needs a writable backend.</p>
   </section>
 
-  <section class="arcade" aria-label="FlipIt arcade hub">
+  <section class="arcade" id="arcadeHub" aria-label="FlipIt arcade hub">
     <h2>🚀 FLIPIT ARCADE HUB</h2>
     <div class="arcade-grid">
       <div class="arcade-card"><strong>🎮 Game mode</strong><small>Choose your challenge</small>
-        <select id="modeSelect"><option value="classic">Classic — 6 guesses</option><option value="genius">Genius — 4 guesses</option><option value="impossible">Impossible — 3 guesses</option><option value="survival">Survival — 1 hint-free run</option><option value="speed">Speed Flip — beat the clock</option><option value="mystery">Mystery — surprise mode</option><option value="reverse">Reverse — limited clues</option><option value="practice">Practice — relaxed play</option><option value="infinite">Endless — keep your streak going</option><option value="ai">🤖 Bot Battle — race an AI</option><option value="bomb">💣 Time Bomb — beat the countdown</option><option value="blind">🙈 Blind Flip — hidden color clues</option><option value="boss">👾 Boss Battle — challenge the AI boss</option><option value="lightning">⚡ Lightning Round — 2 minutes</option><option value="double">🔥 Double Trouble — two-word challenge</option><option value="hacker">💻 Hacker Mode — partial clues</option><option value="sudden">☠️ Sudden Death — one guess</option><option value="norepeat">🚫 No Repeat — never reuse a word</option></select>
+        <select id="modeSelect"><option value="classic">Classic — 6 guesses</option><option value="genius">Genius — 4 guesses</option><option value="impossible">Impossible — 3 guesses</option><option value="survival">Survival — 1 hint-free run</option><option value="speed">Speed Flip — beat the clock</option><option value="mystery">Mystery — surprise mode</option><option value="reverse">Reverse — limited clues</option><option value="practice">Practice — relaxed play</option><option value="infinite">Endless — keep your streak going</option><option value="ai">🤖 Bot Battle — race an AI</option><option value="bomb">💣 Time Bomb — beat the countdown</option><option value="blind">🙈 Blind Flip — hidden color clues</option><option value="boss">👾 Boss Battle — challenge the AI boss</option><option value="lightning">⚡ Lightning Round — 2 minutes</option><option value="double">🔥 Double Trouble — two-word challenge</option><option value="hacker">💻 Hacker Mode — partial clues</option><option value="sudden">☠️ Sudden Death — one guess</option><option value="norepeat">🚫 No Repeat — never reuse a word</option><option value="echo">🔁 Echo — repeated-letter word</option><option value="vowel">🅰️ Vowel Rush — vowel-rich word</option><option value="online">🌐 Online Room Duel — play across devices</option></select>
       </div>
 
       <div class="arcade-card"><strong>⚙️ Challenge settings</strong><small>Customize your opponent and player style</small>
@@ -316,14 +449,17 @@ body.gold-frame .tile.correct{background:linear-gradient(135deg,#facc15,#a16207)
       <div class="arcade-card"><strong>✨ XP & rewards</strong><small><span id="xpValue">0</span> XP · <span id="nextLevel">100</span> XP to next level</small><div class="pillrow" id="rewardBadges"><span class="pill">🌱 Rookie</span></div></div>
 
 
-      <div class="arcade-card"><strong>🤝 Friend room</strong><small>Pass-and-play on this device; online play needs a game server.</small><button id="roomBtn">Create room code</button><div id="roomCode" class="arcade-note">No room created</div>
+      <div class="arcade-card"><strong>🤝 Online friend room</strong><small>Play the same word from two devices. The first correct guess wins.</small>
+        <label for="roomServerInput">Room server URL</label><input id="roomServerInput" type="url" placeholder="Leave blank when this page is served by FlipIt" aria-label="Optional room server URL">
+        <small>Leave blank when this page is opened from the FlipIt server. For separately hosted pages, use the deployed server's HTTPS address.</small>
+        <button id="roomBtn" type="button">Create online room</button><div id="roomCode" class="arcade-note">No room created</div><button id="copyRoomCodeBtn" type="button">Copy room code</button>
         <div class="room-join-row"><input id="joinRoomInput" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="Enter 6-character room code" aria-label="Room code to join"><button id="joinRoomBtn" type="button">Join room</button></div>
-        <div id="joinRoomStatus" class="arcade-note" aria-live="polite">Create a room on this device, then enter its code here to join pass-and-play.</div></div>
+        <div id="joinRoomStatus" class="arcade-note" aria-live="polite">Create a room, share the code, and have your friend enter it from another device.</div></div>
       <div class="arcade-card widecard"><strong>🌈 Style & seasonal events</strong><small>Unlockable visual flair and rotating local event prompts.</small>
         <div class="pillrow"><button id="themeBtn">Toggle neon tiles</button><button id="eventBtn">Show weekly event</button><button id="soundBtn">Sound: off</button></div><div id="eventText" class="arcade-note">✨ Weekly event: No-Hint Hero — win without hints!</div>
       </div>
     </div>
-    <p class="arcade-note">Your profile, XP, and records are stored locally in this browser. Global rankings, live matchmaking, chat, friend invites, spectators, and cross-device accounts require an online backend and are not simulated as real online features here.</p>
+    <p class="arcade-note">Your profile and personal records stay in this browser. Online friend rooms use the FlipIt server; global rankings, matchmaking, chat, and cross-device accounts are not included.</p>
   </section>
 
 </main>
@@ -336,10 +472,26 @@ body.gold-frame .tile.correct{background:linear-gradient(135deg,#facc15,#a16207)
 </div>
 <script>
 "use strict";
+const THEME_KEY="flipit_theme_v1";
+function setTheme(theme, persist=true){
+  const selected=theme==="dark"?"dark":"light";
+  document.documentElement.dataset.theme=selected;
+  const toggle=document.getElementById("themeToggle");
+  if(toggle){
+    toggle.textContent=selected==="dark"?"☀":"☾";
+    toggle.setAttribute("aria-label",`Switch to ${selected==="dark"?"light":"dark"} mode`);
+    toggle.title=`Switch to ${selected==="dark"?"light":"dark"} mode`;
+  }
+  if(persist){try{localStorage.setItem(THEME_KEY,selected);}catch{}}
+}
+try{setTheme(localStorage.getItem(THEME_KEY)||"light",false);}catch{setTheme("light",false);}
 const ARCADE_KEY="flipit_arcade_v1";
 let arcadeData=(()=>{try{return JSON.parse(localStorage.getItem(ARCADE_KEY))||{};}catch{return {};}})();
 arcadeData={name:arcadeData.name||"Player",xp:arcadeData.xp||0,wins:arcadeData.wins||0,neon:!!arcadeData.neon};
 let activeMode="classic";
+const ONLINE_ROOM_KEY="flipit_online_room_v1";
+let onlineRoom=(()=>{try{const saved=JSON.parse(localStorage.getItem(ONLINE_ROOM_KEY)||"null");return saved&&typeof saved.code==="string"&&/^[A-Z0-9]{6}$/.test(saved.code)&&typeof saved.playerId==="string"&&typeof saved.apiBase==="string"?{code:saved.code,playerId:saved.playerId,isHost:saved.isHost===true,apiBase:saved.apiBase}:null;}catch{return null;}})();
+let roomPollTimer=null, roomPollBusy=false, lastOnlineSignature="", lastOnlineState=null;
 let botCandidates=[], botTurns=0, botSolved=false, botBusy=false;
 function saveArcade(){try{localStorage.setItem(ARCADE_KEY,JSON.stringify(arcadeData));}catch{} renderArcade();}
 function renderArcade(){const level=Math.floor(arcadeData.xp/100)+1;document.getElementById("profileName").value=arcadeData.name;document.getElementById("xpValue").textContent=arcadeData.xp;document.getElementById("levelPill").textContent=`Level ${level}`;document.getElementById("nextLevel").textContent=100-(arcadeData.xp%100);document.getElementById("rankPill").textContent=level>=20?"Champion League":level>=10?"Diamond League":level>=6?"Gold League":level>=3?"Silver League":"Bronze League";document.getElementById("rewardBadges").innerHTML=["🌱 Rookie",...(level>=3?["🥈 Rising Star"]:[]),...(level>=6?["🥇 Word Wizard"]:[]),...(level>=10?["💎 Diamond"]:[])].map(x=>`<span class="pill">${x}</span>`).join("")}
@@ -347,6 +499,21 @@ function awardArcadeWin(){const oldLevel=Math.floor(arcadeData.xp/100)+1;arcadeD
 
 
 const LEADERBOARD_KEY = "wordle_no_hint_leaderboard_v1";
+function loadPlayerRecords(saved){
+  if(!saved||typeof saved!=="object"||Array.isArray(saved))return {};
+  return Object.fromEntries(Object.entries(saved).flatMap(([key,player])=>{
+    if(!player||typeof player.name!=="string")return [];
+    const count=value=>Number.isInteger(value)&&value>=0?value:0;
+    return [[key,{
+      name:player.name.trim().slice(0,18)||"Player",
+      wins:count(player.wins),
+      noHintWins:count(player.noHintWins),
+      games:count(player.games),
+      currentStreak:count(player.currentStreak),
+      bestStreak:count(player.bestStreak)
+    }]];
+  }));
+}
 function loadLeaderboard() {
   try {
     const saved = JSON.parse(localStorage.getItem(LEADERBOARD_KEY) || "{}");
@@ -354,10 +521,11 @@ function loadLeaderboard() {
       current: Number.isInteger(saved.current) && saved.current >= 0 ? saved.current : 0,
       best: Number.isInteger(saved.best) && saved.best >= 0 ? saved.best : 0,
       wins: Number.isInteger(saved.wins) && saved.wins >= 0 ? saved.wins : 0,
-      games: Number.isInteger(saved.games) && saved.games >= 0 ? saved.games : 0
+      games: Number.isInteger(saved.games) && saved.games >= 0 ? saved.games : 0,
+      players: loadPlayerRecords(saved.players)
     };
   } catch {
-    return { current: 0, best: 0, wins: 0, games: 0 };
+    return { current: 0, best: 0, wins: 0, games: 0, players: {} };
   }
 }
 let leaderboard = loadLeaderboard();
@@ -370,6 +538,52 @@ function renderLeaderboard() {
   document.getElementById("bestStreak").textContent = leaderboard.best;
   document.getElementById("noHintWins").textContent = leaderboard.wins;
   document.getElementById("gamesPlayed").textContent = leaderboard.games;
+  const list=document.getElementById("playerRankList");
+  if(!list)return;
+  list.replaceChildren();
+  const players=Object.values(leaderboard.players).filter(player=>player&&typeof player.name==="string")
+    .sort((a,b)=>(b.wins||0)-(a.wins||0)||(b.noHintWins||0)-(a.noHintWins||0)||a.name.localeCompare(b.name))
+    .slice(0,5);
+  if(!players.length){
+    const empty=document.createElement("p");
+    empty.className="leader-note";
+    empty.textContent="No ranked players yet — finish a game to join the board.";
+    list.appendChild(empty);
+    return;
+  }
+  players.forEach((player,index)=>{
+    const row=document.createElement("div");
+    row.className="player-rank-entry";
+    const place=document.createElement("span");
+    place.className="player-rank-position";
+    place.textContent=`#${index+1}`;
+    const name=document.createElement("span");
+    name.className="player-rank-name";
+    name.textContent=player.name;
+    const score=document.createElement("span");
+    score.className="player-rank-score";
+    score.textContent=`${player.wins||0} wins · ${player.noHintWins||0} no-hint`;
+    row.append(place,name,score);
+    list.appendChild(row);
+  });
+}
+function recordPlayerGame(won,noHint=false){
+  const name=String(arcadeData.name||"Player").trim().slice(0,18)||"Player";
+  const key=name.toLocaleLowerCase();
+  const player=leaderboard.players[key]||(leaderboard.players[key]={name,wins:0,noHintWins:0,games:0,currentStreak:0,bestStreak:0});
+  player.name=name;
+  player.games=(Number.isInteger(player.games)?player.games:0)+1;
+  player.wins=(Number.isInteger(player.wins)?player.wins:0)+(won?1:0);
+  player.noHintWins=Number.isInteger(player.noHintWins)?player.noHintWins:0;
+  player.currentStreak=Number.isInteger(player.currentStreak)?player.currentStreak:0;
+  player.bestStreak=Number.isInteger(player.bestStreak)?player.bestStreak:0;
+  if(won&&noHint){
+    player.noHintWins++;
+    player.currentStreak++;
+    player.bestStreak=Math.max(player.bestStreak,player.currentStreak);
+  }else{
+    player.currentStreak=0;
+  }
 }
 function recordGameWin() {
   leaderboard.games++;
@@ -380,6 +594,7 @@ function recordGameWin() {
   } else {
     leaderboard.current = 0;
   }
+  recordPlayerGame(true,hintStage===0);
   saveLeaderboard();
   applyProfileStyle();
 }
@@ -387,6 +602,7 @@ function recordGameLoss() {
   document.body.classList.remove("flipit-victory");document.body.classList.add("flipit-defeat");setTimeout(()=>document.body.classList.remove("flipit-defeat"),500);
   leaderboard.games++;
   leaderboard.current = 0;
+  recordPlayerGame(false);
   saveLeaderboard();
 }
 
@@ -466,6 +682,13 @@ function chooseWord() {
   if (!choices.length) choices = ANSWERS;
   const picked = choices[Math.floor(Math.random() * choices.length)];
   previousWord = picked;
+  return picked.toUpperCase();
+}
+function chooseModeWord(mode){
+  const pool=ANSWERS.filter(word=>mode==="echo"?/([a-z]).*\1/.test(word):word.replace(/[^aeiou]/g,"").length>=3);
+  const choices=pool.filter(word=>word!==previousWord);
+  const picked=(choices.length?choices:pool)[Math.floor(Math.random()*(choices.length||pool.length))];
+  previousWord=picked;
   return picked.toUpperCase();
 }
 function setStatus(message) { statusEl.textContent = message; }
@@ -594,6 +817,11 @@ async function submitGuess() {
   if (usedGuesses.has(current)) {
     setStatus("🔁 You already guessed that word. Try a different one!");
     shakeRow();
+    return;
+  }
+
+  if(activeMode==="online"){
+    await submitOnlineGuess(current);
     return;
   }
 
@@ -767,8 +995,21 @@ function newGame() {
   gameEpoch++;
   const mode=document.getElementById("modeSelect")?.value||"classic"; activeMode=mode;
   stopChallengeTimer(); perfectGuesses=0; roundStarted=Date.now();
-  maxTurns=mode==="genius"?4:mode==="impossible"?3:mode==="practice"?6:mode==="speed"?5:mode==="sudden"?1:6;
-  if(mode==="norepeat") {const used=extraData.noRepeatWords||[];const pool=ANSWERS.filter(w=>!used.includes(w));secretWord=(pool.length?pool:ANSWERS)[Math.floor(Math.random()*(pool.length||ANSWERS.length))].toUpperCase();extraData.noRepeatWords=[...used,secretWord.toLowerCase()];saveExtra();} else secretWord = dailyMode?seededWord():chooseWord();
+  if(mode==="online"){
+    maxTurns=6;secretWord="";guesses=[];current="";gameOver=!onlineRoom;hintStage=0;keyStates={};turnsUsed=0;usedGuesses=new Set();guessSinceHint=true;submitting=false;
+    hintBtn.disabled=true;lastOnlineSignature="";
+    document.getElementById("onlineGamePanel").style.display="block";
+    document.getElementById("newBtn").textContent="↻ Rematch";
+    setStatus(onlineRoom?"🌐 Connecting to your room…":"🌐 Create or join a room before playing online.");
+    document.getElementById("onlineRoomStatus").textContent=onlineRoom?"Connecting to the room server…":"No room connected.";
+    updateBotPanel("");updateChallengePanel();buildBoard();buildKeyboard();
+    if(onlineRoom)pollOnlineRoom();
+    return;
+  }
+  document.getElementById("onlineGamePanel").style.display="none";
+  document.getElementById("newBtn").textContent="↻ New game";
+  maxTurns=mode==="genius"?4:mode==="impossible"?3:mode==="practice"?6:mode==="speed"||mode==="echo"||mode==="vowel"?5:mode==="sudden"?1:6;
+  if(mode==="norepeat") {const used=extraData.noRepeatWords||[];const pool=ANSWERS.filter(w=>!used.includes(w));secretWord=(pool.length?pool:ANSWERS)[Math.floor(Math.random()*(pool.length||ANSWERS.length))].toUpperCase();extraData.noRepeatWords=[...used,secretWord.toLowerCase()];saveExtra();} else if(dailyMode) secretWord=seededWord(); else if(mode==="echo"||mode==="vowel") secretWord=chooseModeWord(mode); else secretWord=chooseWord();
   if(mode==="bomb") startChallengeTimer(45);
   if(mode==="lightning") startChallengeTimer(120);
   if(mode==="boss"){maxTurns=4;}
@@ -795,6 +1036,7 @@ function newGame() {
 }
 document.addEventListener("keydown",e=>{
   if(document.getElementById("modal").classList.contains("show"))return;
+  if(!document.body.classList.contains("playing"))return;
   const target=e.target;
   // Let editable controls receive normal keyboard input (player name / room code).
   if(target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)))return;
@@ -804,13 +1046,171 @@ document.addEventListener("keydown",e=>{
   else if(e.key==="Backspace")pressKey("BACKSPACE");
   else if(/^[a-zA-Z]$/.test(e.key))pressKey(e.key.toUpperCase());
 });
-document.getElementById("newBtn").addEventListener("click",newGame);
+function switchToGame(mode,daily=false){
+  dailyMode=daily;
+  if(mode)document.getElementById("modeSelect").value=mode;
+  document.body.classList.add("playing");
+  document.getElementById("homeBtn").removeAttribute("aria-current");
+  document.getElementById("playBtn").setAttribute("aria-current","page");
+  newGame();
+  document.getElementById("gameScreen").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
+}
+function switchToHome(){
+  document.body.classList.remove("playing");
+  document.getElementById("homeBtn").setAttribute("aria-current","page");
+  document.getElementById("playBtn").removeAttribute("aria-current");
+  window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+}
+function getRoomApiBase(){
+  const entered=document.getElementById("roomServerInput").value.trim();
+  let url;
+  try{url=new URL(entered||window.location.origin,window.location.href);}catch{throw new Error("Enter a valid room server URL.");}
+  if(!["http:","https:"].includes(url.protocol))throw new Error("The room server URL must use HTTP or HTTPS.");
+  return url.origin;
+}
+async function roomApi(path,options={},base=onlineRoom?.apiBase||getRoomApiBase()){
+  let serverOrigin;
+  try{
+    const url=new URL(base,window.location.href);
+    if(!["http:","https:"].includes(url.protocol))throw new Error();
+    serverOrigin=url.origin;
+  }catch{throw new Error("The room server URL must be a valid HTTP or HTTPS address.");}
+  const init={...options,headers:{...(options.headers||{})}};
+  if(init.body&&typeof init.body!=="string"){
+    init.headers["Content-Type"]="application/json";
+    init.body=JSON.stringify(init.body);
+  }
+  const response=await fetch(`${serverOrigin}/api${path}`,init);
+  let payload;
+  try{payload=await response.json();}catch{throw new Error(`Room server returned an invalid response (HTTP ${response.status}).`);}
+  if(!response.ok)throw new Error(payload.error||`Room server returned HTTP ${response.status}.`);
+  return payload;
+}
+function saveOnlineRoom(){
+  try{localStorage.setItem(ONLINE_ROOM_KEY,JSON.stringify(onlineRoom));}catch{}
+}
+function enterOnlineRoom(result,base){
+  onlineRoom={code:result.code,playerId:result.playerId,isHost:result.isHost,apiBase:base};
+  saveOnlineRoom();
+  document.getElementById("roomServerInput").value=base;
+  document.getElementById("roomCode").textContent=`Room code: ${onlineRoom.code} · Share this code with one player`;
+  document.getElementById("joinRoomInput").value=onlineRoom.code;
+  document.getElementById("joinRoomStatus").textContent="Room connected. Share the code with one other player; the duel starts when they join.";
+  document.getElementById("modeSelect").value="online";
+  switchToGame("online",false);
+  startRoomPolling();
+}
+function startRoomPolling(){
+  if(roomPollTimer)clearInterval(roomPollTimer);
+  if(!onlineRoom)return;
+  pollOnlineRoom();
+  roomPollTimer=setInterval(pollOnlineRoom,1500);
+}
+function renderOnlineBoard(state){
+  const signature=`${state.round}:${JSON.stringify(state.you.guesses)}`;
+  if(signature===lastOnlineSignature)return;
+  lastOnlineSignature=signature;
+  guesses=state.you.guesses.map(entry=>entry.word.toUpperCase());
+  current="";
+  turnsUsed=state.you.turnsUsed;
+  usedGuesses=new Set(guesses);
+  keyStates={};
+  buildBoard();
+  buildKeyboard();
+  state.you.guesses.forEach((entry,row)=>{
+    const word=entry.word.toUpperCase();
+    for(let column=0;column<5;column++){
+      const tile=document.getElementById(`tile-${row}-${column}`);
+      tile.textContent=word[column];
+      tile.classList.add("reveal",entry.result[column]);
+    }
+    updateKeyboard(word,entry.result);
+  });
+}
+function applyOnlineState(state){
+  if(!state||!state.you||!Array.isArray(state.you.guesses))throw new Error("Room server sent incomplete game state.");
+  lastOnlineState=state;
+  renderOnlineBoard(state);
+  gameOver=!state.started||Boolean(state.winnerId)||state.you.turnsUsed>=6;
+  hintBtn.disabled=true;
+  const panel=document.getElementById("onlineGamePanel");
+  panel.style.display=activeMode==="online"?"block":"none";
+  document.getElementById("onlineRoomStatus").textContent=`Room ${state.code} · Round ${state.round}`;
+  const players=document.getElementById("onlinePlayers");
+  players.replaceChildren();
+  state.players.forEach(player=>{
+    const row=document.createElement("span");
+    row.className="pill";
+    const result=player.id===onlineRoom.playerId?"You":player.name;
+    const progress=player.id===state.winnerId?"Winner":player.finished?"No guesses left":`${player.turnsUsed}/6 guesses`;
+    row.textContent=`${result} · ${progress}`;
+    players.appendChild(row);
+  });
+  if(state.finished){
+    document.getElementById("newBtn").textContent=onlineRoom.isHost?"↻ Start rematch":"↩ Back home";
+    if(state.winnerId===onlineRoom.playerId)setStatus(`🏆 You solved it first! The word was ${state.answer}.`);
+    else if(state.winnerId)setStatus(`🤝 ${state.winnerName} solved it first. The word was ${state.answer}.`);
+    else setStatus(`🤝 Both players used all six guesses. The word was ${state.answer}.`);
+  }else{
+    document.getElementById("newBtn").textContent="↩ Room home";
+    if(!state.started)setStatus("🌐 Waiting for another player to join this room…");
+    else if(state.you.turnsUsed>=6)setStatus("⏳ No guesses left for you. Waiting for the other player…");
+    else setStatus(`🌐 Online duel · ${6-state.you.turnsUsed} guesses left. First to solve wins!`);
+  }
+}
+async function pollOnlineRoom(){
+  if(!onlineRoom||roomPollBusy)return;
+  roomPollBusy=true;
+  try{
+    const state=await roomApi(`/rooms/${encodeURIComponent(onlineRoom.code)}`,{headers:{Authorization:`Bearer ${onlineRoom.playerId}`}},onlineRoom.apiBase);
+    if(activeMode==="online")applyOnlineState(state);
+    else lastOnlineState=state;
+  }catch(error){
+    document.getElementById("joinRoomStatus").textContent=`Room connection issue: ${error.message}`;
+    if(activeMode==="online")setStatus(`⚠️ Room connection issue: ${error.message}`);
+  }finally{roomPollBusy=false;}
+}
+async function submitOnlineGuess(guess){
+  if(!onlineRoom){setStatus("Create or join an online room first.");return;}
+  const epoch=gameEpoch;
+  submitting=true;
+  try{
+    const state=await roomApi(`/rooms/${encodeURIComponent(onlineRoom.code)}/guess`,{method:"POST",headers:{Authorization:`Bearer ${onlineRoom.playerId}`},body:{playerId:onlineRoom.playerId,guess}},onlineRoom.apiBase);
+    if(epoch!==gameEpoch)return;
+    applyOnlineState(state);
+  }catch(error){
+    if(epoch===gameEpoch)setStatus(`⚠️ ${error.message}`);
+  }finally{submitting=false;}
+}
+async function restartOnlineRoom(){
+  if(!onlineRoom){setStatus("Create or join an online room first.");return;}
+  if(!onlineRoom.isHost){switchToHome();return;}
+  try{
+    const state=await roomApi(`/rooms/${encodeURIComponent(onlineRoom.code)}/restart`,{method:"POST",headers:{Authorization:`Bearer ${onlineRoom.playerId}`},body:{playerId:onlineRoom.playerId}},onlineRoom.apiBase);
+    lastOnlineSignature="";
+    applyOnlineState(state);
+  }catch(error){setStatus(`⚠️ ${error.message}`);}
+}
+document.getElementById("homeBtn").addEventListener("click",switchToHome);
+document.getElementById("playBtn").addEventListener("click",()=>switchToGame(null,false));
+document.getElementById("heroPlayBtn").addEventListener("click",()=>switchToGame(document.getElementById("modeSelect").value,false));
+document.getElementById("heroDailyBtn").addEventListener("click",()=>playDailyWord());
+document.querySelectorAll(".mode-card[data-mode]").forEach(card=>card.addEventListener("click",()=>switchToGame(card.dataset.mode,false)));
+document.getElementById("themeToggle").addEventListener("click",()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark"));
+document.getElementById("newBtn").addEventListener("click",()=>{
+  if(activeMode==="online"){
+    if(lastOnlineState?.finished)restartOnlineRoom();
+    else switchToHome();
+    return;
+  }
+  dailyMode=false;newGame();
+});
 hintBtn.addEventListener("click",giveHint);
 document.getElementById("helpBtn").addEventListener("click",()=>showModal("HOW TO PLAY","Guess the hidden five-letter word in six tries. Green = right letter and spot. Yellow = right letter, wrong spot. Grey = letter not in the word. Invalid guesses and repeated guesses do not use a turn. Hints can be used more than once, but you must make one guess between hints. Each hint uses one of your six turns and clears that row. After a hint, make one valid guess before using another. Invalid and repeated guesses do not use a turn. Try to win without hints to build your no-hint streak!"));
 document.getElementById("closeModal").addEventListener("click",()=>document.getElementById("modal").classList.remove("show"));
 document.getElementById("modal").addEventListener("click",e=>{if(e.target.id==="modal")e.currentTarget.classList.remove("show");});
 
-document.getElementById("modeSelect").addEventListener("change",()=>newGame());
+document.getElementById("modeSelect").addEventListener("change",()=>{dailyMode=false;newGame();});
 const aiDifficultySelect=document.getElementById("aiDifficulty");
 const difficultyDescriptions={easy:"Easy · more unpredictable guesses",medium:"Medium · balanced opponent",hard:"Hard · narrows choices faster",expert:"Expert · strongest candidate pool"};
 try{
@@ -831,21 +1231,51 @@ document.getElementById("rematchBtn")?.addEventListener("click",()=>{document.ge
 for(const id of ["avatarSelect","frameSelect","titleSelect"])document.getElementById(id)?.addEventListener("change",applyProfileStyle);
 
 document.getElementById("saveProfile").addEventListener("click",()=>{arcadeData.name=document.getElementById("profileName").value.trim().slice(0,18)||"Player";saveArcade();setStatus(`Welcome to FlipIt, ${arcadeData.name}! 🎮`)});
-let activeRoomCode="";
-document.getElementById("roomBtn").addEventListener("click",()=>{
-  activeRoomCode=Math.random().toString(36).slice(2,8).toUpperCase();
-  document.getElementById("roomCode").textContent=`Room code: ${activeRoomCode} · Local pass-and-play`;
-  document.getElementById("joinRoomStatus").textContent="Room created! Enter this code below to join on this same device.";
-  document.getElementById("joinRoomInput").value="";
+const ROOM_SERVER_KEY="flipit_room_server_v1";
+try{document.getElementById("roomServerInput").value=onlineRoom?.apiBase||localStorage.getItem(ROOM_SERVER_KEY)||"";}catch{}
+if(onlineRoom){
+  document.getElementById("modeSelect").value="online";
+  document.getElementById("roomCode").textContent=`Room code: ${onlineRoom.code} · Reconnecting`;
+  document.getElementById("joinRoomStatus").textContent="Reconnecting to your previous room…";
+}
+document.getElementById("roomServerInput").addEventListener("change",e=>{try{localStorage.setItem(ROOM_SERVER_KEY,e.currentTarget.value.trim());}catch{}});
+document.getElementById("roomBtn").addEventListener("click",async()=>{
+  const button=document.getElementById("roomBtn");
+  const status=document.getElementById("joinRoomStatus");
+  button.disabled=true;
+  status.textContent="Connecting to the room server…";
+  try{
+    const base=getRoomApiBase();
+    const result=await roomApi("/rooms",{method:"POST",body:{name:document.getElementById("profileName").value.trim()||"Player"}},base);
+    enterOnlineRoom(result,base);
+  }catch(error){status.textContent=`⚠️ Could not create room: ${error.message}`;}
+  finally{button.disabled=false;}
 });
-document.getElementById("joinRoomBtn").addEventListener("click",()=>{
+async function copyRoomCode(){
+  const status=document.getElementById(activeMode==="online"?"onlineRoomStatus":"joinRoomStatus");
+  if(!onlineRoom){status.textContent="Create or join a room before copying a code.";return;}
+  try{
+    await navigator.clipboard.writeText(onlineRoom.code);
+    status.textContent=`Room ${onlineRoom.code} · Code copied`;
+  }catch{
+    status.textContent=`Copy this code and send it to your opponent: ${onlineRoom.code}`;
+  }
+}
+for(const id of ["copyRoomCodeBtn","copyOnlineCodeBtn"])document.getElementById(id).addEventListener("click",copyRoomCode);
+document.getElementById("joinRoomBtn").addEventListener("click",async()=>{
   const entered=document.getElementById("joinRoomInput").value.trim().toUpperCase();
   const status=document.getElementById("joinRoomStatus");
   if(!entered){status.textContent="⚠️ Enter a room code first.";document.getElementById("joinRoomInput").focus();return;}
   if(!/^[A-Z0-9]{6}$/.test(entered)){status.textContent="⚠️ Room codes must be 6 letters or numbers.";return;}
-  if(!activeRoomCode){status.textContent="⚠️ No room is active on this device. Create a room first.";return;}
-  if(entered!==activeRoomCode){status.textContent="❌ Room code not found. Check the code and try again.";return;}
-  status.textContent=`✅ Joined room ${activeRoomCode}! Pass-and-play is ready on this device.`;
+  const button=document.getElementById("joinRoomBtn");
+  button.disabled=true;
+  status.textContent="Joining the room…";
+  try{
+    const base=getRoomApiBase();
+    const result=await roomApi(`/rooms/${encodeURIComponent(entered)}/join`,{method:"POST",body:{name:document.getElementById("profileName").value.trim()||"Player"}},base);
+    enterOnlineRoom(result,base);
+  }catch(error){status.textContent=`⚠️ Could not join room: ${error.message}`;}
+  finally{button.disabled=false;}
 });
 document.getElementById("joinRoomInput").addEventListener("keydown",e=>{
   if(e.key==="Enter"){e.preventDefault();document.getElementById("joinRoomBtn").click();}
@@ -890,13 +1320,14 @@ function applyProfileStyle(){
   if(name){const title=titleSelect?.value||"rookie";const titles={rookie:"Rookie",wizard:"Word Wizard",legend:"Flip Legend",streak:"Streak Master",brain:"Brainiac",royal:"Royal Flipper",mythic:"Mythical Mind",champion:"Word Champion",cosmic:"Cosmic Genius"};name.textContent=`${avatar} FLIPIT · ${titles[title]||"Rookie"}`;}
   const info=document.getElementById("challengeInfo");if(info)info.textContent=`📅 Daily wins: ${extraData.dailyWins||0} · ⚡ Lightning best: ${extraData.lightningBest||0} · 🤖 AI matches: ${extraData.botMatches||0}`;
 }
-function playDailyWord(){dailyMode=true;document.getElementById("modeSelect").value="classic";newGame();setStatus("📅 DAILY WORD · Everyone gets today's same secret word. Good luck!");}
+function playDailyWord(){switchToGame("classic",true);setStatus("📅 DAILY WORD · Everyone gets today's same secret word. Good luck!");}
 function awardExtras(){perfectGuesses=turnsUsed===1?perfectGuesses+1:perfectGuesses;comboWins++;if(turnsUsed>=maxTurns-1){arcadeData.xp+=20;setStatus("🔥 COMEBACK BONUS! +20 XP for winning under pressure!");}if(dailyMode)extraData.dailyWins=(extraData.dailyWins||0)+1;const weekend=[0,6].includes(new Date().getDay());let bonus=turnsUsed===1?25:0;if(weekend)bonus*=2;arcadeData.xp+=bonus;saveArcade();extraData.perfect= (extraData.perfect||0)+(turnsUsed===1?1:0);extraData.combo=comboWins;saveExtra();updateChallengePanel();}
 
 renderArcade();
 renderLeaderboard();
 applyProfileStyle();
 newGame();
+if(onlineRoom)startRoomPolling();
 
 // Drive the intro progress readout and short launch messages in sync with the reveal.
 (function runFlipitIntroLoader(){
@@ -906,7 +1337,7 @@ newGame();
   const percent = document.getElementById('introPercent');
   const caption = document.getElementById('introCaption');
   const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const duration = reducedMotion ? 750 : 7750;
+  const duration = reducedMotion ? 500 : 2750;
   const stages = [
     [0.00, 'BOOTING THE WORD GRID'],
     [0.22, 'POWERING UP LETTER TILES'],
