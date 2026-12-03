@@ -1121,15 +1121,26 @@ function openReleaseLog(){
 }
 async function showReleaseUpdate(){
   let latestUpdate=fallbackReleaseUpdate;
+  let updateLoadError="";
+  let updatesBin="";
   const controller=new AbortController();
   const requestTimeout=setTimeout(()=>controller.abort(),2500);
   try{
-    const updatesBin=new URLSearchParams(window.location.search).get("updatesBin");
+    const params=new URLSearchParams(window.location.search);
+    updatesBin=params.get("updatesBin")
+      ||(window.location.hostname.endsWith(".github.io")?"b11975f9ae09061bb952f6a":"");
     const updatesUrl=updatesBin
       ? `https://api.jsonbin.io/v3/b/${encodeURIComponent(updatesBin)}/latest`
       : "/api/updates";
     const response=await fetch(updatesUrl,{cache:"no-store",signal:controller.signal});
-    if(!response.ok)throw new Error(`server returned ${response.status}`);
+    if(!response.ok){
+      updateLoadError=response.status===400
+        ?"The public JSONBin ID is invalid. Reconnect in the admin page and open its generated game link."
+        :response.status===401||response.status===403
+          ?"JSONBin is blocking public reads. Allow public reads so the game can load announcements."
+          :`The announcement feed returned HTTP ${response.status}.`;
+      throw new Error(updateLoadError);
+    }
     const result=await response.json();
     const updates=updatesBin?result.record?.updates:result?.updates;
     if(!Array.isArray(updates))throw new Error("the update list is malformed");
@@ -1139,6 +1150,10 @@ async function showReleaseUpdate(){
     console.warn("Could not load published updates:",error);
   }finally{
     clearTimeout(requestTimeout);
+  }
+  if(updatesBin&&updateLoadError){
+    showModal("📣 Update board unavailable",updateLoadError);
+    return;
   }
   if(latestUpdate===fallbackReleaseUpdate){
     try{

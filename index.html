@@ -1245,6 +1245,8 @@ newGame();
 </script>
 <script>
 (() => {
+  const publicUpdatesBinId = "b11975f9ae09061bb952f6a";
+  const isGitHubPages = window.location.hostname.endsWith(".github.io");
   const banner = document.createElement("aside");
   banner.className = "holiday-banner";
   banner.setAttribute("role", "status");
@@ -1263,8 +1265,7 @@ newGame();
 
   async function syncHolidayMode() {
     const params = new URLSearchParams(window.location.search);
-    const binId = params.get("christmasBin") || params.get("updatesBin");
-    if (!binId && window.location.hostname.endsWith(".github.io")) return false;
+    const binId = params.get("christmasBin") || params.get("updatesBin") || (isGitHubPages ? publicUpdatesBinId : "");
     try {
       const endpoint = binId
         ? `https://api.jsonbin.io/v3/b/${encodeURIComponent(binId)}/latest`
@@ -1295,7 +1296,7 @@ newGame();
 
   async function showWelcomeUpdate() {
     const params = new URLSearchParams(window.location.search);
-    const binId = params.get("updatesBin") || params.get("christmasBin");
+    const binId = params.get("updatesBin") || params.get("christmasBin") || (isGitHubPages ? publicUpdatesBinId : "");
     const fallback = {
       id: "welcome-1",
       title: "Welcome to FLIPIT!",
@@ -1303,6 +1304,7 @@ newGame();
       message: "🎉 Welcome to FlipIt! Check back for game news, seasonal events, and new features. Good luck cracking today’s word!"
     };
     let update = fallback;
+    let updateLoadError = "";
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), 2500);
     try {
@@ -1310,7 +1312,14 @@ newGame();
         ? `https://api.jsonbin.io/v3/b/${encodeURIComponent(binId)}/latest`
         : "/api/updates";
       const response = await fetch(endpoint, { cache: "no-store", signal: controller.signal });
-      if (!response.ok) throw new Error(`server returned ${response.status}`);
+      if (!response.ok) {
+        updateLoadError = response.status === 400
+          ? "The public JSONBin ID is invalid. Reconnect in the admin page and open its generated game link."
+          : response.status === 401 || response.status === 403
+            ? "JSONBin is blocking public reads. Allow public reads so the game can load announcements."
+            : `The announcement feed returned HTTP ${response.status}.`;
+        throw new Error(updateLoadError);
+      }
       const result = await response.json();
       const updates = binId ? result.record?.updates : result?.updates;
       if (!Array.isArray(updates)) throw new Error("the update list is malformed");
@@ -1322,6 +1331,11 @@ newGame();
       console.warn("Could not load published updates:", error);
     } finally {
       window.clearTimeout(timeout);
+    }
+
+    if (binId && updateLoadError) {
+      showModal("📣 Update board unavailable", updateLoadError);
+      return;
     }
 
     const seenKey = update === fallback ? "flipit_seen_update_version" : "flipit_seen_update_id";
