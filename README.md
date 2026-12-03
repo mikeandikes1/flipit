@@ -27,7 +27,9 @@ Set an administrator password of at least 12 characters before starting the serv
 ADMIN_PASSWORD="use-a-long-unique-secret-here" node server.js
 ```
 
-Open `/admin` on the same server to view in-memory room, player, round, and guess statistics. The dashboard can close an individual room or remove all finished rooms. Metrics reset when the server restarts, and the dashboard does not display room answers. Admin sign-in is rate-limited and uses an in-memory, 30-minute HttpOnly/SameSite session; access is unavailable until a 12-character `ADMIN_PASSWORD` is configured. Static hosts such as GitHub Pages cannot run these admin API routes; deploy `server.js` or a serverless API for sign-in and admin actions.
+Open `/admin` on the Node server to view in-memory room, player, round, and guess statistics. The dashboard can close an individual room or remove all finished rooms. Metrics reset when the server restarts, and the dashboard does not display room answers. Admin sign-in is rate-limited and uses an in-memory, 30-minute HttpOnly/SameSite session; access is unavailable until a 12-character `ADMIN_PASSWORD` is configured.
+
+On GitHub Pages, open `/admin` and choose **Connect JSONBin** instead. Enter the bin ID and Master Key when prompted; the key is held in browser memory only and cleared on sign-out or tab close. This static mode can toggle Christmas mode and publish updates, but cannot provide server statistics or room controls. The Christmas game link generated after connecting includes the bin ID so it can load published updates. The JSONBin bin must allow public reads for visitors; never put the Master Key in a player link or public file.
 
 To use the holiday switch and player announcements, create a JSONBin containing an object such as:
 

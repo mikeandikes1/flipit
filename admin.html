@@ -18,11 +18,20 @@
     <section id="loginPanel" class="panel login-panel" aria-labelledby="loginTitle">
       <p class="eyebrow">🎅 NORTH POLE · SERVER CONTROL</p>
       <h1 id="loginTitle">Elf access only</h1>
-      <p class="muted">Sign in to manage the game and turn the holiday magic on or off.</p>
+      <p id="loginDescription" class="muted">Sign in to manage the game and turn the holiday magic on or off.</p>
       <form id="loginForm">
         <label for="password">Admin password</label>
         <input id="password" name="password" type="password" autocomplete="current-password" required>
         <button class="primary" type="submit">Unlock the workshop ✨</button>
+      </form>
+      <button id="staticConnectLink" class="text-button" type="button" hidden>Using GitHub Pages? Connect JSONBin</button>
+      <form id="staticLoginForm" hidden>
+        <label for="binId">JSONBin bin ID</label>
+        <input id="binId" name="binId" autocomplete="off" required>
+        <label for="binKey">JSONBin Master Key</label>
+        <input id="binKey" name="binKey" type="password" autocomplete="off" required>
+        <p class="security-note">Your key is used only in this browser session and is not saved. GitHub Pages cannot show server statistics or manage rooms.</p>
+        <button class="primary" type="submit">Connect to the workshop ✨</button>
       </form>
       <p id="loginStatus" class="status" role="status" aria-live="polite"></p>
     </section>
@@ -32,7 +41,7 @@
         <div>
           <p class="eyebrow">🎄 THE WORKSHOP IS OPEN</p>
           <h1 id="dashboardTitle">Holiday control room</h1>
-          <p class="muted">A little game ops, a lot of seasonal cheer. Server stats reset on restart.</p>
+          <p id="dashboardDescription" class="muted">A little game ops, a lot of seasonal cheer. Server stats reset on restart.</p>
         </div>
         <div class="toolbar">
           <button id="refreshButton" type="button">↻ Refresh</button>
@@ -41,6 +50,11 @@
       </div>
 
       <p id="dashboardStatus" class="status" role="status" aria-live="polite"></p>
+      <section id="staticModeNotice" class="panel static-notice" hidden>
+        GitHub Pages mode: Christmas settings and player updates use JSONBin directly. Live server stats and room controls need a Node backend.
+        <p>To show announcements to visitors, the bin must allow public reads. The player link includes the bin ID, never the Master Key.</p>
+        <a id="playerGameLink" class="back-link" href="./christmas.html" hidden>Open Christmas game with updates 🎄</a>
+      </section>
       <section id="statsGrid" class="stats-grid" aria-label="Live game statistics"></section>
 
       <section class="panel holiday-panel" aria-labelledby="holidayTitle">
@@ -89,7 +103,7 @@
         <div id="updatesList" class="updates-list" aria-label="Published updates"></div>
       </section>
 
-      <section class="panel rooms-panel" aria-labelledby="roomsTitle">
+      <section id="roomsPanel" class="panel rooms-panel" aria-labelledby="roomsTitle">
         <div class="heading-row">
           <div>
             <h2 id="roomsTitle">🛷 Recent rooms</h2>
@@ -107,7 +121,7 @@
         </div>
         <p id="emptyRooms" class="muted empty" hidden>No rooms right now. The elves are waiting for players!</p>
       </section>
-      <p class="security-note">Signed-in admin actions use a short-lived, HttpOnly, SameSite session cookie.</p>
+      <p id="securityNote" class="security-note">Signed-in admin actions use a short-lived, HttpOnly, SameSite session cookie.</p>
     </section>
   </main>
 </body>

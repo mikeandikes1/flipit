@@ -132,3 +132,8 @@ th { color: #667087; font-size: 11px; text-transform: uppercase; letter-spacing:
   .update-form-row { grid-template-columns: 1fr; }
   .update-submit-row, .update-entry-heading { align-items: flex-start; flex-direction: column; }
 }
+.text-button { display: block; margin: 14px auto 0; border: 0; padding: 6px; background: transparent; color: #514bd0; font-size: 13px; }
+.login-panel form[hidden] { display: none; }
+.static-notice { margin: 18px 0; border-color: #e9dcb7; background: #fffaf0; color: #66542e; line-height: 1.6; }
+.static-notice p { margin: 8px 0 12px; font-size: 13px; }
+.static-notice .back-link { display: inline-block; color: #25304a; }

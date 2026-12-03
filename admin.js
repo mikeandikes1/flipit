@@ -3,6 +3,8 @@
 const loginPanel = document.getElementById("loginPanel");
 const dashboardPanel = document.getElementById("dashboardPanel");
 const loginForm = document.getElementById("loginForm");
+const staticLoginForm = document.getElementById("staticLoginForm");
+const staticConnectLink = document.getElementById("staticConnectLink");
 const loginStatus = document.getElementById("loginStatus");
 const dashboardStatus = document.getElementById("dashboardStatus");
 const statsGrid = document.getElementById("statsGrid");
@@ -18,13 +20,31 @@ const updateForm = document.getElementById("updateForm");
 const updatesStatus = document.getElementById("updatesStatus");
 const updatesList = document.getElementById("updatesList");
 const publishUpdateButton = document.getElementById("publishUpdateButton");
+const statsPanel = document.getElementById("statsGrid");
+const roomsPanel = document.getElementById("roomsPanel");
+const staticModeNotice = document.getElementById("staticModeNotice");
+const playerGameLink = document.getElementById("playerGameLink");
 let refreshTimer;
 let christmasState;
 let christmasTogglePending = false;
 let updatesConfigured = false;
 let updateSubmissionPending = false;
+let jsonBinConnection = null;
+let staticWriteQueue = Promise.resolve();
+const isGitHubPages = window.location.hostname.endsWith(".github.io");
+
+if (isGitHubPages) {
+  loginForm.hidden = true;
+  staticLoginForm.hidden = false;
+  document.getElementById("loginTitle").textContent = "Connect the workshop";
+  document.getElementById("loginDescription").textContent =
+    "GitHub Pages is static, so connect your JSONBin directly to manage Christmas mode and player updates.";
+} else {
+  staticConnectLink.hidden = false;
+}
 
 async function request(path, options = {}) {
+  if (jsonBinConnection) return requestStaticJsonBin(path, options);
   const response = await fetch(path, {
     ...options,
     credentials: "same-origin",
@@ -49,13 +69,109 @@ async function request(path, options = {}) {
   return result;
 }
 
+async function fetchJsonBinRecord() {
+  const { binId, masterKey } = jsonBinConnection;
+  const response = await fetch(`https://api.jsonbin.io/v3/b/${encodeURIComponent(binId)}/latest`, {
+    headers: { "X-Master-Key": masterKey }
+  });
+  let result;
+  try {
+    result = await response.json();
+  } catch {
+    throw new Error(`JSONBin returned an unreadable response (${response.status}).`);
+  }
+  if (!response.ok) throw new Error(`JSONBin request failed (${response.status}). Check the bin ID and Master Key.`);
+  if (!result.record || typeof result.record !== "object" || Array.isArray(result.record)) {
+    throw new Error("The JSONBin record must be a JSON object.");
+  }
+  return result.record;
+}
+
+function staticUpdateState(record) {
+  const updates = record.updates === undefined ? [] : record.updates;
+  if (!Array.isArray(updates)) throw new Error("The JSONBin updates value must be an array.");
+  return {
+    configured: true,
+    updates: updates.slice(0, 50).map(update => {
+      if (!update || typeof update !== "object" || typeof update.id !== "string"
+        || typeof update.title !== "string" || typeof update.message !== "string"
+        || typeof update.version !== "string" || typeof update.publishedAt !== "string") {
+        throw new Error("A JSONBin update has an invalid format.");
+      }
+      return update;
+    })
+  };
+}
+
+async function mutateStaticJsonBin(mutate) {
+  const operation = staticWriteQueue.then(async () => {
+    const record = await fetchJsonBinRecord();
+    const updated = mutate(record);
+    const response = await fetch(`https://api.jsonbin.io/v3/b/${encodeURIComponent(jsonBinConnection.binId)}`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Master-Key": jsonBinConnection.masterKey
+      },
+      body: JSON.stringify(updated)
+    });
+    if (!response.ok) throw new Error(`JSONBin update failed (${response.status}).`);
+    return updated;
+  });
+  staticWriteQueue = operation.catch(() => {});
+  return operation;
+}
+
+async function requestStaticJsonBin(path, options) {
+  if (path === "/api/admin/christmas-mode" && (!options.method || options.method === "GET")) {
+    const record = await fetchJsonBinRecord();
+    if ("christmasMode" in record && typeof record.christmasMode !== "boolean") {
+      throw new Error("The JSONBin christmasMode value must be true or false.");
+    }
+    return { configured: true, enabled: record.christmasMode === true, syncedAt: new Date().toISOString() };
+  }
+  if (path === "/api/admin/christmas-mode" && options.method === "POST") {
+    const { enabled } = JSON.parse(options.body || "{}");
+    if (typeof enabled !== "boolean") throw new Error("Christmas mode must be true or false.");
+    const record = await mutateStaticJsonBin(current => ({ ...current, christmasMode: enabled }));
+    return { configured: true, enabled: record.christmasMode, syncedAt: new Date().toISOString() };
+  }
+  if (path.startsWith("/api/admin/updates") && (!options.method || options.method === "GET")) {
+    return staticUpdateState(await fetchJsonBinRecord());
+  }
+  if (path === "/api/admin/updates" && options.method === "POST") {
+    const body = JSON.parse(options.body || "{}");
+    const title = typeof body.title === "string" ? body.title.trim() : "";
+    const message = typeof body.message === "string" ? body.message.trim() : "";
+    const version = typeof body.version === "string" ? body.version.trim() : "";
+    if (!title || title.length > 100) throw new Error("Update title must be between 1 and 100 characters.");
+    if (!message || message.length > 2000) throw new Error("Update message must be between 1 and 2000 characters.");
+    if (version.length > 24) throw new Error("Update version must be 24 characters or fewer.");
+    const entry = {
+      id: crypto.randomUUID(),
+      title,
+      message,
+      version,
+      publishedAt: new Date().toISOString()
+    };
+    const record = await mutateStaticJsonBin(current => ({
+      ...current,
+      updates: [entry, ...staticUpdateState(current).updates].slice(0, 50)
+    }));
+    return staticUpdateState(record);
+  }
+  const error = new Error("This action requires the Node admin backend.");
+  error.status = 501;
+  throw error;
+}
+
 function showLogin(message = "") {
   clearInterval(refreshTimer);
   dashboardPanel.hidden = true;
   loginPanel.hidden = false;
   loginStatus.textContent = message;
   loginStatus.classList.toggle("error", Boolean(message));
-  if (message) document.getElementById("password").focus();
+  if (message) (jsonBinConnection ? document.getElementById("binId") : document.getElementById("password")).focus();
 }
 
 function showDashboard() {
@@ -220,6 +336,33 @@ async function refreshUpdates(force = false) {
 async function refreshDashboard(force = true) {
   dashboardStatus.textContent = "Checking the workshop…";
   dashboardStatus.classList.remove("error");
+  if (jsonBinConnection) {
+    statsPanel.hidden = true;
+    roomsPanel.hidden = true;
+    staticModeNotice.hidden = false;
+    document.getElementById("dashboardDescription").textContent = "Manage holiday settings and announcements for the GitHub Pages game.";
+    document.getElementById("securityNote").textContent =
+      "The JSONBin Master Key is held in this tab’s memory only and cleared when you sign out or close the tab.";
+    try {
+      const record = await fetchJsonBinRecord();
+      if ("christmasMode" in record && typeof record.christmasMode !== "boolean") {
+        throw new Error("The JSONBin christmasMode value must be true or false.");
+      }
+      renderChristmasMode({ configured: true, enabled: record.christmasMode === true, syncedAt: new Date().toISOString() });
+      renderUpdates(staticUpdateState(record));
+      dashboardStatus.textContent = `Connected to JSONBin · Updated ${new Date().toLocaleTimeString()}.`;
+    } catch (error) {
+      dashboardStatus.textContent = error.message;
+      dashboardStatus.classList.add("error");
+    }
+    return;
+  }
+  statsPanel.hidden = false;
+  roomsPanel.hidden = false;
+  staticModeNotice.hidden = true;
+  document.getElementById("dashboardDescription").textContent = "A little game ops, a lot of seasonal cheer. Server stats reset on restart.";
+  document.getElementById("securityNote").textContent =
+    "Signed-in admin actions use a short-lived, HttpOnly, SameSite session cookie.";
   try {
     const stats = await request("/api/admin/stats");
     renderStats(stats);
@@ -268,8 +411,46 @@ loginForm.addEventListener("submit", async event => {
   }
 });
 
+staticConnectLink.addEventListener("click", () => {
+  loginForm.hidden = true;
+  staticLoginForm.hidden = false;
+  document.getElementById("loginTitle").textContent = "Connect the workshop";
+  document.getElementById("loginDescription").textContent =
+    "Connect your JSONBin directly. The Master Key stays in memory only until you sign out or close this tab.";
+});
+
+staticLoginForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  loginStatus.textContent = "Checking the JSONBin connection…";
+  loginStatus.classList.remove("error");
+  const binId = document.getElementById("binId").value.trim();
+  const masterKey = document.getElementById("binKey").value.trim();
+  jsonBinConnection = { binId, masterKey };
+  try {
+    const record = await fetchJsonBinRecord();
+    staticUpdateState(record);
+    const playerUrl = new URL("./christmas.html", window.location.href);
+    playerUrl.searchParams.set("updatesBin", binId);
+    playerGameLink.href = playerUrl.toString();
+    playerGameLink.hidden = false;
+    document.getElementById("binKey").value = "";
+    showDashboard();
+    await refreshDashboard(true);
+  } catch (error) {
+    jsonBinConnection = null;
+    loginStatus.textContent = error.message;
+    loginStatus.classList.add("error");
+  }
+});
+
 refreshButton.addEventListener("click", () => refreshDashboard(true));
 document.getElementById("logoutButton").addEventListener("click", async () => {
+  if (jsonBinConnection) {
+    jsonBinConnection = null;
+    staticLoginForm.reset();
+    showLogin("Disconnected from JSONBin. The Master Key was cleared from memory.");
+    return;
+  }
   try {
     await request("/api/admin/logout", { method: "POST" });
     showLogin("You have signed out.");
