@@ -1087,30 +1087,72 @@ function showModal(title,text){
   if(cadence)cadence.style.display="none";
   document.getElementById("modal").classList.add("show");
 }
-function openReleaseLog(){
-  const version="1.2";
-  const releaseNotes={
-    "1.2":"🎄 CHRISTMAS UPDATE 1.2 — The game now has a festive Christmas look with falling snow, holiday colours and a smoother Christmas intro. The new 25-Day Advent Challenge gives you one gift each day; claim gifts for 25 days in a row to complete the challenge, and missing a day resets your streak. Rewards include XP, badges and holiday tile styles. Local player accounts let you create and switch between profiles on this browser, saving their progress on this device. No Firebase, Supabase or school account connection is used. This is a seasonal visual update and local-save improvement."
-  };
-  document.getElementById("modalTitle").textContent=`🎄 CHRISTMAS UPDATE LOG · VERSION ${version}`;
-  document.getElementById("modalText").textContent=releaseNotes[version];
+const fallbackReleaseUpdate={
+  id:"legacy-1.2",
+  title:"FLIPIT CHRISTMAS UPDATE 1.2",
+  version:"1.2",
+  message:"🎄 CHRISTMAS UPDATE 1.2 — Enjoy a Christmas-themed game screen and a smoother festive intro. Take on the 25-Day Advent Challenge: claim one daily gift for 25 days in a row, with a streak reset if you miss a day. Unlock XP, badges and holiday tile rewards. You can also create and switch between local player accounts saved in this browser. No external school account connection is needed."
+};
+let publishedUpdates=[];
+function displayPublishedUpdate(update){
+  document.getElementById("modalTitle").textContent=`🎄 ${update.title}`;
+  document.getElementById("modalText").textContent=update.message;
   const cadence=document.getElementById("updateCadence");
-  if(cadence)cadence.style.display="block";
+  if(cadence){
+    const publishedAt=update.publishedAt?new Date(update.publishedAt).toLocaleDateString():"";
+    cadence.textContent=[update.version&&`Version ${update.version}`,publishedAt].filter(Boolean).join(" · ");
+    cadence.style.display=cadence.textContent?"block":"none";
+  }
   document.getElementById("modal").classList.add("show");
 }
-function showReleaseUpdate(){
-  const version="1.2";
-  const seenKey="flipit_seen_update_version";
-  const releaseNotes={
-    "1.2":"🎄 CHRISTMAS UPDATE 1.2 — Enjoy a Christmas-themed game screen and a smoother festive intro. Take on the 25-Day Advent Challenge: claim one daily gift for 25 days in a row, with a streak reset if you miss a day. Unlock XP, badges and holiday tile rewards. You can also create and switch between local player accounts saved in this browser. No external school account connection is needed."
-  };
-  try{if(localStorage.getItem(seenKey)===version)return;}catch{}
-  document.getElementById("modalTitle").textContent=`🎄 FLIPIT CHRISTMAS UPDATE ${version}`;
-  document.getElementById("modalText").textContent=releaseNotes[version];
+function openReleaseLog(){
+  const updates=(publishedUpdates.length?publishedUpdates:[fallbackReleaseUpdate]).slice(0,10);
+  document.getElementById("modalTitle").textContent="📜 FLIPIT UPDATE LOG";
+  document.getElementById("modalText").textContent=updates.map(update=>{
+    const version=update.version?` · Version ${update.version}`:"";
+    return `${update.title}${version}\n${update.message}`;
+  }).join("\n\n");
   const cadence=document.getElementById("updateCadence");
-  if(cadence)cadence.style.display="block";
+  if(cadence){
+    cadence.textContent=`Showing ${updates.length} most recent update${updates.length===1?"":"s"}`;
+    cadence.style.display="block";
+  }
   document.getElementById("modal").classList.add("show");
-  try{localStorage.setItem(seenKey,version);}catch{}
+}
+async function showReleaseUpdate(){
+  let latestUpdate=fallbackReleaseUpdate;
+  const controller=new AbortController();
+  const requestTimeout=setTimeout(()=>controller.abort(),2500);
+  try{
+    const response=await fetch("/api/updates",{cache:"no-store",signal:controller.signal});
+    if(!response.ok)throw new Error(`server returned ${response.status}`);
+    const result=await response.json();
+    if(!result||!Array.isArray(result.updates))throw new Error("the update list is malformed");
+    publishedUpdates=result.updates;
+    if(publishedUpdates.length)latestUpdate=publishedUpdates[0];
+  }catch(error){
+    console.warn("Could not load published updates:",error);
+  }finally{
+    clearTimeout(requestTimeout);
+  }
+  if(latestUpdate===fallbackReleaseUpdate){
+    try{
+      if(localStorage.getItem("flipit_seen_update_version")===latestUpdate.version){
+        document.getElementById("modal").classList.remove("show");
+        return;
+      }
+      localStorage.setItem("flipit_seen_update_version",latestUpdate.version);
+    }catch{}
+  }else{
+    try{
+      if(localStorage.getItem("flipit_seen_update_id")===latestUpdate.id){
+        document.getElementById("modal").classList.remove("show");
+        return;
+      }
+      localStorage.setItem("flipit_seen_update_id",latestUpdate.id);
+    }catch{}
+  }
+  displayPublishedUpdate(latestUpdate);
 }
 function finishAndRestart(title, message) {
   showModal(title, message);
@@ -1318,7 +1360,7 @@ renderAchievements();
 document.getElementById("perfectContinue")?.addEventListener("click",()=>{});
 newGame();
 // Show only the current release log once, after the intro has finished.
-setTimeout(showReleaseUpdate, 6000);
+showReleaseUpdate();
 
 // Drive the intro progress readout and short launch messages in sync with the reveal.
 (function runFlipitIntroLoader(){

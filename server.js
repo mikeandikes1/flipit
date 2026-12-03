@@ -10,12 +10,14 @@ const HOST = process.env.HOST || "0.0.0.0";
 const ROOM_TTL_MS = 60 * 60 * 1000;
 const MAX_ROOMS = 500;
 const MAX_LEADERBOARD_PLAYERS = 10_000;
+const MAX_STORED_UPDATES = 50;
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const JSONBIN_BIN_ID = process.env.JSONBIN_BIN_ID || "";
 const JSONBIN_API_KEY = process.env.JSONBIN_API_KEY || "";
 const JSONBIN_CACHE_TTL_MS = 120_000;
 const PAGE_PATH = path.join(__dirname, "index.html");
 const PAGE = fs.readFileSync(PAGE_PATH);
+const CHRISTMAS_PAGE = fs.readFileSync(path.join(__dirname, "christmas.html"));
 const LEADERBOARD_PATH = path.resolve(process.env.LEADERBOARD_FILE || path.join(__dirname, "flipit-leaderboard.json"));
 const ADMIN_PAGE = fs.readFileSync(path.join(__dirname, "admin.html"));
 const ADMIN_CSS = fs.readFileSync(path.join(__dirname, "admin.css"));
@@ -44,9 +46,9 @@ const serverStartedAt = Date.now();
 let totalRoomsCreated = 0;
 let totalRoundsStarted = 0;
 let totalGuesses = 0;
-let christmasModeCache = null;
-let christmasModeCacheAt = 0;
-let christmasModeUpdateQueue = Promise.resolve();
+let jsonBinRecordCache = null;
+let jsonBinRecordCacheAt = 0;
+let jsonBinUpdateQueue = Promise.resolve();
 
 class HttpError extends Error {
   constructor(status, message) {
@@ -305,7 +307,7 @@ function isJsonBinConfigured() {
 
 async function requestJsonBin(method, record) {
   if (!isJsonBinConfigured()) {
-    throw new HttpError(503, "Configure JSONBIN_BIN_ID and JSONBIN_API_KEY to control Christmas mode.");
+    throw new HttpError(503, "Configure JSONBIN_BIN_ID and JSONBIN_API_KEY to manage Christmas mode and updates.");
   }
   let response;
   try {
@@ -333,41 +335,102 @@ async function requestJsonBin(method, record) {
   return result;
 }
 
+function validateJsonBinRecord(record) {
+  if (!record || typeof record !== "object" || Array.isArray(record)) {
+    throw new HttpError(502, "The JSONBin record must be a JSON object.");
+  }
+  return record;
+}
+
+async function readJsonBinRecord(forceRefresh = false) {
+  if (!isJsonBinConfigured()) {
+    throw new HttpError(503, "Configure JSONBIN_BIN_ID and JSONBIN_API_KEY to manage Christmas mode and updates.");
+  }
+  if (!forceRefresh && jsonBinRecordCache && Date.now() - jsonBinRecordCacheAt < JSONBIN_CACHE_TTL_MS) {
+    return jsonBinRecordCache;
+  }
+  const result = await requestJsonBin("GET");
+  jsonBinRecordCache = validateJsonBinRecord(result.record);
+  jsonBinRecordCacheAt = Date.now();
+  return jsonBinRecordCache;
+}
+
 function christmasModeState(enabled, syncedAt = new Date().toISOString()) {
   return { configured: isJsonBinConfigured(), enabled, syncedAt };
 }
 
 async function readChristmasMode(forceRefresh = false) {
   if (!isJsonBinConfigured()) return christmasModeState(false, null);
-  if (!forceRefresh && christmasModeCache && Date.now() - christmasModeCacheAt < JSONBIN_CACHE_TTL_MS) {
-    return christmasModeCache;
-  }
-  const result = await requestJsonBin("GET");
-  if (!result.record || typeof result.record !== "object" || Array.isArray(result.record)) {
-    throw new HttpError(502, "The JSONBin record must be a JSON object.");
-  }
-  if ("christmasMode" in result.record && typeof result.record.christmasMode !== "boolean") {
+  const record = await readJsonBinRecord(forceRefresh);
+  if ("christmasMode" in record && typeof record.christmasMode !== "boolean") {
     throw new HttpError(502, "The JSONBin christmasMode value must be true or false.");
   }
-  christmasModeCache = christmasModeState(result.record.christmasMode === true);
-  christmasModeCacheAt = Date.now();
-  return christmasModeCache;
+  return christmasModeState(record.christmasMode === true);
+}
+
+function readPublishedUpdates(record) {
+  const updates = record.updates === undefined ? [] : record.updates;
+  if (!Array.isArray(updates)) throw new HttpError(502, "The JSONBin updates value must be an array.");
+  return updates.slice(0, MAX_STORED_UPDATES).map(update => {
+    if (!update || typeof update !== "object" || Array.isArray(update)
+      || typeof update.id !== "string" || typeof update.title !== "string"
+      || typeof update.message !== "string" || typeof update.version !== "string"
+      || typeof update.publishedAt !== "string" || !Number.isFinite(Date.parse(update.publishedAt))) {
+      throw new HttpError(502, "A JSONBin update has an invalid format.");
+    }
+    return {
+      id: update.id,
+      title: update.title,
+      message: update.message,
+      version: update.version,
+      publishedAt: update.publishedAt
+    };
+  });
+}
+
+async function readUpdates(forceRefresh = false) {
+  if (!isJsonBinConfigured()) return { configured: false, updates: [] };
+  const record = await readJsonBinRecord(forceRefresh);
+  return { configured: true, updates: readPublishedUpdates(record) };
+}
+
+async function mutateJsonBinRecord(mutate) {
+  const update = jsonBinUpdateQueue.then(async () => {
+    const result = await requestJsonBin("GET");
+    const record = mutate(validateJsonBinRecord(result.record));
+    await requestJsonBin("PUT", record);
+    jsonBinRecordCache = record;
+    jsonBinRecordCacheAt = Date.now();
+    return record;
+  });
+  jsonBinUpdateQueue = update.catch(() => {});
+  return update;
 }
 
 async function updateChristmasMode(enabled) {
-  const update = christmasModeUpdateQueue.then(async () => {
-    const result = await requestJsonBin("GET");
-    if (!result.record || typeof result.record !== "object" || Array.isArray(result.record)) {
-      throw new HttpError(502, "The JSONBin record must be a JSON object.");
-    }
-    const record = { ...result.record, christmasMode: enabled };
-    await requestJsonBin("PUT", record);
-    christmasModeCache = christmasModeState(enabled);
-    christmasModeCacheAt = Date.now();
-    return christmasModeCache;
-  });
-  christmasModeUpdateQueue = update.catch(() => {});
-  return update;
+  const record = await mutateJsonBinRecord(current => ({ ...current, christmasMode: enabled }));
+  return christmasModeState(record.christmasMode);
+}
+
+async function publishUpdate(body) {
+  const title = typeof body.title === "string" ? body.title.trim() : "";
+  const message = typeof body.message === "string" ? body.message.trim() : "";
+  const version = typeof body.version === "string" ? body.version.trim() : "";
+  if (!title || title.length > 100) throw new HttpError(400, "Update title must be between 1 and 100 characters.");
+  if (!message || message.length > 2000) throw new HttpError(400, "Update message must be between 1 and 2000 characters.");
+  if (version.length > 24) throw new HttpError(400, "Update version must be 24 characters or fewer.");
+  const entry = {
+    id: crypto.randomUUID(),
+    title,
+    message,
+    version,
+    publishedAt: new Date().toISOString()
+  };
+  const record = await mutateJsonBinRecord(current => ({
+    ...current,
+    updates: [entry, ...readPublishedUpdates(current)].slice(0, MAX_STORED_UPDATES)
+  }));
+  return { configured: true, updates: readPublishedUpdates(record) };
 }
 
 async function handleAdminApi(request, response, url) {
@@ -434,6 +497,17 @@ async function handleAdminApi(request, response, url) {
     const body = await readJson(request);
     if (typeof body.enabled !== "boolean") throw new HttpError(400, "Christmas mode must be true or false.");
     sendJson(response, 200, await updateChristmasMode(body.enabled));
+    return;
+  }
+
+  if (request.method === "GET" && url.pathname === "/api/admin/updates") {
+    sendJson(response, 200, await readUpdates(url.searchParams.get("refresh") === "1"));
+    return;
+  }
+
+  if (request.method === "POST" && url.pathname === "/api/admin/updates") {
+    if (!isAdminOrigin(request)) throw new HttpError(403, "Admin action origin was rejected.");
+    sendJson(response, 201, await publishUpdate(await readJson(request)));
     return;
   }
 
@@ -564,6 +638,12 @@ function joinRoom(code, name, profileId) {
 }
 
 async function handleApi(request, response, url) {
+  if (request.method === "GET" && url.pathname === "/api/updates") {
+    const { updates } = await readUpdates();
+    sendJson(response, 200, { updates });
+    return;
+  }
+
   if (request.method === "GET" && url.pathname === "/api/christmas-mode") {
     sendJson(response, 200, await readChristmasMode());
     return;
@@ -678,6 +758,15 @@ const server = http.createServer(async (request, response) => {
         "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
       });
       response.end(content);
+      return;
+    }
+    if (request.method === "GET" && url.pathname === "/christmas.html") {
+      response.writeHead(200, {
+        "Content-Type": "text/html; charset=utf-8",
+        "Cache-Control": "no-cache",
+        "Content-Security-Policy": "default-src 'self' 'unsafe-inline' data:; connect-src 'self' https: http:; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'"
+      });
+      response.end(CHRISTMAS_PAGE);
       return;
     }
     if (url.pathname.startsWith("/api/")) {

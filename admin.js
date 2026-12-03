@@ -14,9 +14,15 @@ const christmasToggle = document.getElementById("christmasToggle");
 const binStatus = document.getElementById("binStatus");
 const modeBadge = document.getElementById("modeBadge");
 const syncedAt = document.getElementById("syncedAt");
+const updateForm = document.getElementById("updateForm");
+const updatesStatus = document.getElementById("updatesStatus");
+const updatesList = document.getElementById("updatesList");
+const publishUpdateButton = document.getElementById("publishUpdateButton");
 let refreshTimer;
 let christmasState;
 let christmasTogglePending = false;
+let updatesConfigured = false;
+let updateSubmissionPending = false;
 
 async function request(path, options = {}) {
   const response = await fetch(path, {
@@ -154,6 +160,58 @@ async function refreshChristmasMode(force = false) {
   }
 }
 
+function renderUpdates(state) {
+  updatesConfigured = state.configured;
+  publishUpdateButton.disabled = !updatesConfigured || updateSubmissionPending;
+  updatesList.replaceChildren();
+  if (!updatesConfigured) {
+    updatesStatus.textContent = "Configure JSONBIN_BIN_ID and JSONBIN_API_KEY on the server to publish updates.";
+    updatesStatus.classList.add("error");
+    return;
+  }
+  updatesStatus.classList.remove("error");
+  if (!state.updates.length) {
+    updatesStatus.textContent = "No updates yet. Write the first little bit of elf-mail!";
+    const empty = document.createElement("p");
+    empty.className = "muted updates-empty";
+    empty.textContent = "Your published updates will appear here.";
+    updatesList.appendChild(empty);
+    return;
+  }
+  updatesStatus.textContent = `${state.updates.length} update${state.updates.length === 1 ? "" : "s"} published.`;
+  for (const update of state.updates) {
+    const card = document.createElement("article");
+    card.className = "update-entry";
+    const heading = document.createElement("div");
+    heading.className = "update-entry-heading";
+    const title = document.createElement("h3");
+    title.textContent = update.title;
+    const meta = document.createElement("span");
+    const date = new Date(update.publishedAt).toLocaleString();
+    meta.textContent = [update.version && `v${update.version}`, date].filter(Boolean).join(" · ");
+    const message = document.createElement("p");
+    message.textContent = update.message;
+    heading.append(title, meta);
+    card.append(heading, message);
+    updatesList.appendChild(card);
+  }
+}
+
+async function refreshUpdates(force = false) {
+  try {
+    const state = await request(`/api/admin/updates${force ? "?refresh=1" : ""}`);
+    renderUpdates(state);
+  } catch (error) {
+    if (error.status === 401) {
+      showLogin("Your admin session expired. Please sign in again.");
+      return;
+    }
+    updatesStatus.textContent = `⚠️ Could not load updates: ${error.message}`;
+    updatesStatus.classList.add("error");
+    publishUpdateButton.disabled = true;
+  }
+}
+
 async function refreshDashboard(force = true) {
   dashboardStatus.textContent = "Checking the workshop…";
   dashboardStatus.classList.remove("error");
@@ -162,6 +220,7 @@ async function refreshDashboard(force = true) {
     renderStats(stats);
     renderRooms(stats.recentRooms);
     await refreshChristmasMode(force);
+    await refreshUpdates(force);
     dashboardStatus.textContent = `Updated ${new Date().toLocaleTimeString()}. The workshop is humming!`;
   } catch (error) {
     if (error.status === 401) {
@@ -252,5 +311,37 @@ clearFinishedButton.addEventListener("click", async () => {
   } catch (error) {
     dashboardStatus.textContent = error.message;
     dashboardStatus.classList.add("error");
+  }
+});
+
+updateForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!updatesConfigured || updateSubmissionPending) return;
+  updateSubmissionPending = true;
+  publishUpdateButton.disabled = true;
+  updatesStatus.textContent = "🧝 Writing your update into the JSONBin record…";
+  updatesStatus.classList.remove("error");
+  try {
+    const result = await request("/api/admin/updates", {
+      method: "POST",
+      body: JSON.stringify({
+        title: document.getElementById("updateTitle").value,
+        version: document.getElementById("updateVersion").value,
+        message: document.getElementById("updateMessage").value
+      })
+    });
+    updateForm.reset();
+    renderUpdates(result);
+    updatesStatus.textContent = "🎉 Published! Players will see it when they visit the Christmas game.";
+  } catch (error) {
+    if (error.status === 401) {
+      showLogin("Your admin session expired. Please sign in again.");
+      return;
+    }
+    updatesStatus.textContent = `⚠️ Could not publish update: ${error.message}`;
+    updatesStatus.classList.add("error");
+  } finally {
+    updateSubmissionPending = false;
+    publishUpdateButton.disabled = !updatesConfigured;
   }
 });

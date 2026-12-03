@@ -60,6 +60,35 @@
         </div>
       </section>
 
+      <section class="panel update-panel" aria-labelledby="updatesTitle">
+        <div class="heading-row update-heading">
+          <div>
+            <p class="eyebrow">📣 PASS THE ELF-MAIL</p>
+            <h2 id="updatesTitle">Player update board</h2>
+            <p class="muted">Publish an announcement to JSONBin. Players see new updates in a welcome modal on the Christmas game page.</p>
+          </div>
+        </div>
+        <form id="updateForm" class="update-form">
+          <div class="update-form-row">
+            <div>
+              <label for="updateTitle">Update title</label>
+              <input id="updateTitle" name="title" maxlength="100" placeholder="🎄 Holiday event is here!" required>
+            </div>
+            <div>
+              <label for="updateVersion">Version (optional)</label>
+              <input id="updateVersion" name="version" maxlength="24" placeholder="1.3">
+            </div>
+          </div>
+          <label for="updateMessage">What’s new?</label>
+          <textarea id="updateMessage" name="message" rows="4" maxlength="2000" placeholder="Tell players about new features, events, or fixes…" required></textarea>
+          <div class="update-submit-row">
+            <p id="updatesStatus" class="status" role="status" aria-live="polite">A fresh update pops up for players when they visit the Christmas game.</p>
+            <button id="publishUpdateButton" class="primary" type="submit" disabled>Publish update 🚀</button>
+          </div>
+        </form>
+        <div id="updatesList" class="updates-list" aria-label="Published updates"></div>
+      </section>
+
       <section class="panel rooms-panel" aria-labelledby="roomsTitle">
         <div class="heading-row">
           <div>
