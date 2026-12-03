@@ -27,7 +27,7 @@ Set an administrator password of at least 12 characters before starting the serv
 ADMIN_PASSWORD="use-a-long-unique-secret-here" node server.js
 ```
 
-Open `/admin` on the same server to view in-memory room, player, round, and guess statistics. The dashboard can close an individual room or remove all finished rooms. Metrics reset when the server restarts, and the dashboard does not display room answers. Admin sign-in is rate-limited and uses an in-memory, 30-minute HttpOnly/SameSite session; access is unavailable until a 12-character `ADMIN_PASSWORD` is configured.
+Open `/admin` on the same server to view in-memory room, player, round, and guess statistics. The dashboard can close an individual room or remove all finished rooms. Metrics reset when the server restarts, and the dashboard does not display room answers. Admin sign-in is rate-limited and uses an in-memory, 30-minute HttpOnly/SameSite session; access is unavailable until a 12-character `ADMIN_PASSWORD` is configured. Static hosts such as GitHub Pages cannot run these admin API routes; deploy `server.js` or a serverless API for sign-in and admin actions.
 
 To use the holiday switch and player announcements, create a JSONBin containing an object such as:
 

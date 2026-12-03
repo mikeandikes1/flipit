@@ -34,7 +34,12 @@ async function request(path, options = {}) {
   try {
     result = await response.json();
   } catch {
-    throw new Error(`The server returned an unreadable response (${response.status}).`);
+    const message = response.status === 405
+      ? "Admin sign-in is unavailable on this static host (HTTP 405). Deploy the Node server or connect a serverless API."
+      : `The server returned an unreadable response (${response.status}).`;
+    const error = new Error(message);
+    error.status = response.status;
+    throw error;
   }
   if (!response.ok) {
     const error = new Error(result.error || `Request failed (${response.status}).`);
