@@ -32,6 +32,7 @@ let christmasState;
 let christmasTogglePending = false;
 let updatesConfigured = false;
 let updateSubmissionPending = false;
+let latestStaticUpdate = null;
 let jsonBinConnection = null;
 let staticWriteQueue = Promise.resolve();
 const isGitHubPages = window.location.hostname.endsWith(".github.io");
@@ -291,6 +292,24 @@ function renderChristmasMode(state) {
   syncedAt.textContent = state.syncedAt
     ? `Last checked ${new Date(state.syncedAt).toLocaleString()}`
     : "Connect JSONBin to save and sync this setting.";
+  if (jsonBinConnection) {
+    try {
+      localStorage.setItem("flipit_christmas_mode", String(enabled));
+    } catch {}
+    updatePlayerGameLink(jsonBinConnection.binId, enabled);
+  }
+}
+
+function updatePlayerGameLink(binId, enabled, update = latestStaticUpdate) {
+  const playerUrl = new URL("./index.html", window.location.href);
+  playerUrl.searchParams.set("christmasBin", binId);
+  playerUrl.searchParams.set("updatesBin", binId);
+  if (enabled) playerUrl.searchParams.set("christmas", "1");
+  else playerUrl.searchParams.delete("christmas");
+  if (update) playerUrl.searchParams.set("announcement", JSON.stringify(update));
+  else playerUrl.searchParams.delete("announcement");
+  playerGameLink.href = playerUrl.toString();
+  playerGameLink.hidden = false;
 }
 
 async function refreshChristmasMode(force = false) {
@@ -310,6 +329,7 @@ async function refreshChristmasMode(force = false) {
 
 function renderUpdates(state) {
   updatesConfigured = state.configured;
+  latestStaticUpdate = state.updates[0] || null;
   publishUpdateButton.disabled = !updatesConfigured || updateSubmissionPending;
   updatesList.replaceChildren();
   if (!updatesConfigured) {
@@ -343,6 +363,7 @@ function renderUpdates(state) {
     card.append(heading, message);
     updatesList.appendChild(card);
   }
+  if (jsonBinConnection) updatePlayerGameLink(jsonBinConnection.binId, christmasState?.enabled === true, latestStaticUpdate);
 }
 
 async function refreshUpdates(force = false) {
@@ -375,6 +396,7 @@ async function refreshDashboard(force = true) {
       if ("christmasMode" in record && typeof record.christmasMode !== "boolean") {
         throw new Error("The JSONBin christmasMode value must be true or false.");
       }
+      updatePlayerGameLink(jsonBinConnection.binId, record.christmasMode === true);
       renderChristmasMode({ configured: true, enabled: record.christmasMode === true, syncedAt: new Date().toISOString() });
       renderUpdates(staticUpdateState(record));
       dashboardStatus.textContent = `Connected to JSONBin · Updated ${new Date().toLocaleTimeString()}.`;
@@ -456,11 +478,7 @@ staticLoginForm.addEventListener("submit", async event => {
   try {
     const record = await fetchJsonBinRecord();
     staticUpdateState(record);
-    const playerUrl = new URL("./index.html", window.location.href);
-    playerUrl.searchParams.set("christmasBin", binId);
-    playerUrl.searchParams.set("updatesBin", binId);
-    playerGameLink.href = playerUrl.toString();
-    playerGameLink.hidden = false;
+    updatePlayerGameLink(binId, record.christmasMode === true);
     document.getElementById("binKey").value = "";
     showDashboard();
     await refreshDashboard(true);
@@ -551,6 +569,9 @@ updateForm.addEventListener("submit", async event => {
     });
     updateForm.reset();
     renderUpdates(result);
+    if (jsonBinConnection) {
+      updatePlayerGameLink(jsonBinConnection.binId, christmasState?.enabled === true, result.updates[0] || null);
+    }
     updatesStatus.textContent = "🎉 Published! Players will see it when they visit the Christmas game.";
   } catch (error) {
     if (error.status === 401) {

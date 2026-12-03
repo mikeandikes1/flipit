@@ -1127,25 +1127,38 @@ async function showReleaseUpdate(){
   const requestTimeout=setTimeout(()=>controller.abort(),2500);
   try{
     const params=new URLSearchParams(window.location.search);
+    let updateFromPlayerLink=false;
+    try{
+      const sharedUpdate=JSON.parse(params.get("announcement")||"null");
+      if(sharedUpdate&&typeof sharedUpdate.id==="string"
+        &&typeof sharedUpdate.title==="string"&&sharedUpdate.title.length<=100
+        &&typeof sharedUpdate.message==="string"&&sharedUpdate.message.length<=2000){
+        latestUpdate=sharedUpdate;
+        publishedUpdates=[sharedUpdate];
+        updateFromPlayerLink=true;
+      }
+    }catch{}
     updatesBin=params.get("updatesBin")
       ||(window.location.hostname.endsWith(".github.io")?"6b11975f9ae09061bb952f6a":"");
-    const updatesUrl=updatesBin
-      ? `https://api.jsonbin.io/v3/b/${encodeURIComponent(updatesBin)}/latest`
-      : "/api/updates";
-    const response=await fetch(updatesUrl,{cache:"no-store",signal:controller.signal});
-    if(!response.ok){
-      updateLoadError=response.status===400
-        ?"JSONBin rejected the Bin ID. Check the ID in the admin page."
-        :response.status===401||response.status===403
-          ?"This JSONBin is private. In JSONBin, allow public reads so the game can load announcements."
-          :`The announcement feed returned HTTP ${response.status}.`;
-      throw new Error(updateLoadError);
+    if(!updateFromPlayerLink){
+      const updatesUrl=updatesBin
+        ? `https://api.jsonbin.io/v3/b/${encodeURIComponent(updatesBin)}/latest`
+        : "/api/updates";
+      const response=await fetch(updatesUrl,{cache:"no-store",signal:controller.signal});
+      if(!response.ok){
+        updateLoadError=response.status===400
+          ?"JSONBin rejected the Bin ID. Check the ID in the admin page."
+          :response.status===401||response.status===403
+            ?"This JSONBin is private. In JSONBin, allow public reads so the game can load announcements."
+            :`The announcement feed returned HTTP ${response.status}.`;
+        throw new Error(updateLoadError);
+      }
+      const result=await response.json();
+      const updates=updatesBin?result.record?.updates:result?.updates;
+      if(!Array.isArray(updates))throw new Error("the update list is malformed");
+      publishedUpdates=updates;
+      if(publishedUpdates.length)latestUpdate=publishedUpdates[0];
     }
-    const result=await response.json();
-    const updates=updatesBin?result.record?.updates:result?.updates;
-    if(!Array.isArray(updates))throw new Error("the update list is malformed");
-    publishedUpdates=updates;
-    if(publishedUpdates.length)latestUpdate=publishedUpdates[0];
   }catch(error){
     console.warn("Could not load published updates:",error);
   }finally{

@@ -1265,6 +1265,19 @@ newGame();
 
   async function syncHolidayMode() {
     const params = new URLSearchParams(window.location.search);
+    let savedMode = null;
+    try {
+      savedMode = localStorage.getItem("flipit_christmas_mode");
+    } catch {}
+    if (savedMode === "true" || (savedMode !== "false" && params.get("christmas") === "1")) {
+      const gameUrl = new URL("./christmas.html", window.location.href);
+      for (const [key, value] of params) {
+        if (key !== "christmas" && key !== "christmasBin") gameUrl.searchParams.set(key, value);
+      }
+      window.location.replace(gameUrl.toString());
+      return true;
+    }
+    if (savedMode === "false") return false;
     const binId = params.get("christmasBin") || params.get("updatesBin") || (isGitHubPages ? publicUpdatesBinId : "");
     try {
       const endpoint = binId
@@ -1279,7 +1292,7 @@ newGame();
       if (enabled) {
         const gameUrl = new URL("./christmas.html", window.location.href);
         for (const [key, value] of params) {
-          if (key !== "christmasBin") gameUrl.searchParams.set(key, value);
+          if (key !== "christmasBin" && key !== "christmas") gameUrl.searchParams.set(key, value);
         }
         if (binId && !gameUrl.searchParams.has("updatesBin")) {
           gameUrl.searchParams.set("updatesBin", binId);
@@ -1305,27 +1318,39 @@ newGame();
     };
     let update = fallback;
     let updateLoadError = "";
+    let updateFromPlayerLink = false;
+    try {
+      const sharedUpdate = JSON.parse(params.get("announcement") || "null");
+      if (sharedUpdate && typeof sharedUpdate.id === "string"
+        && typeof sharedUpdate.title === "string" && sharedUpdate.title.length <= 100
+        && typeof sharedUpdate.message === "string" && sharedUpdate.message.length <= 2000) {
+        update = sharedUpdate;
+        updateFromPlayerLink = true;
+      }
+    } catch {}
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), 2500);
     try {
-      const endpoint = binId
-        ? `https://api.jsonbin.io/v3/b/${encodeURIComponent(binId)}/latest`
-        : "/api/updates";
-      const response = await fetch(endpoint, { cache: "no-store", signal: controller.signal });
-      if (!response.ok) {
-        updateLoadError = response.status === 400
-          ? "JSONBin rejected the Bin ID. Check the ID in the admin page."
-          : response.status === 401 || response.status === 403
-            ? "This JSONBin is private. In JSONBin, allow public reads so the game can check Christmas mode and load announcements."
-            : `The announcement feed returned HTTP ${response.status}.`;
-        throw new Error(updateLoadError);
-      }
-      const result = await response.json();
-      const updates = binId ? result.record?.updates : result?.updates;
-      if (!Array.isArray(updates)) throw new Error("the update list is malformed");
-      if (updates.length && typeof updates[0].id === "string"
-        && typeof updates[0].title === "string" && typeof updates[0].message === "string") {
-        update = updates[0];
+      if (!updateFromPlayerLink) {
+        const endpoint = binId
+          ? `https://api.jsonbin.io/v3/b/${encodeURIComponent(binId)}/latest`
+          : "/api/updates";
+        const response = await fetch(endpoint, { cache: "no-store", signal: controller.signal });
+        if (!response.ok) {
+          updateLoadError = response.status === 400
+            ? "JSONBin rejected the Bin ID. Check the ID in the admin page."
+            : response.status === 401 || response.status === 403
+              ? "This JSONBin is private. In JSONBin, allow public reads so the game can check Christmas mode and load announcements."
+              : `The announcement feed returned HTTP ${response.status}.`;
+          throw new Error(updateLoadError);
+        }
+        const result = await response.json();
+        const updates = binId ? result.record?.updates : result?.updates;
+        if (!Array.isArray(updates)) throw new Error("the update list is malformed");
+        if (updates.length && typeof updates[0].id === "string"
+          && typeof updates[0].title === "string" && typeof updates[0].message === "string") {
+          update = updates[0];
+        }
       }
     } catch (error) {
       console.warn("Could not load published updates:", error);
