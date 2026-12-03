@@ -436,8 +436,8 @@ async function publishUpdate(body) {
 async function handleAdminApi(request, response, url) {
   if (request.method === "POST" && url.pathname === "/api/admin/login") {
     if (!isAdminOrigin(request)) throw new HttpError(403, "Sign-in request origin was rejected.");
-    if (ADMIN_PASSWORD.length < 16) {
-      throw new HttpError(503, "Configure ADMIN_PASSWORD with at least 16 characters before signing in.");
+    if (ADMIN_PASSWORD.length < 13) {
+      throw new HttpError(503, "Configure ADMIN_PASSWORD with at least 13 characters before signing in.");
     }
     const ip = request.socket.remoteAddress || "unknown";
     const now = Date.now();
