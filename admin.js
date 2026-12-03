@@ -20,6 +20,9 @@ const updateForm = document.getElementById("updateForm");
 const updatesStatus = document.getElementById("updatesStatus");
 const updatesList = document.getElementById("updatesList");
 const publishUpdateButton = document.getElementById("publishUpdateButton");
+const updateTitleInput = document.getElementById("updateTitle");
+const updateVersionInput = document.getElementById("updateVersion");
+const updateMessageInput = document.getElementById("updateMessage");
 const statsPanel = document.getElementById("statsGrid");
 const roomsPanel = document.getElementById("roomsPanel");
 const staticModeNotice = document.getElementById("staticModeNotice");
@@ -71,16 +74,28 @@ async function request(path, options = {}) {
 
 async function fetchJsonBinRecord() {
   const { binId, masterKey } = jsonBinConnection;
-  const response = await fetch(`https://api.jsonbin.io/v3/b/${encodeURIComponent(binId)}/latest`, {
-    headers: { "X-Master-Key": masterKey }
-  });
+  let response;
+  try {
+    response = await fetch(`https://api.jsonbin.io/v3/b/${encodeURIComponent(binId)}/latest`, {
+      headers: { "X-Master-Key": masterKey }
+    });
+  } catch {
+    throw new Error("Could not reach JSONBin. Check your connection and try again.");
+  }
   let result;
   try {
     result = await response.json();
   } catch {
     throw new Error(`JSONBin returned an unreadable response (${response.status}).`);
   }
-  if (!response.ok) throw new Error(`JSONBin request failed (${response.status}). Check the bin ID and Master Key.`);
+  if (!response.ok) {
+    const message = response.status === 401 || response.status === 403
+      ? "JSONBin rejected that Master Key. Check that you entered the bin’s Master Key."
+      : response.status === 404
+        ? "JSONBin could not find that bin. Check the Bin ID."
+        : `JSONBin request failed (${response.status}).`;
+    throw new Error(message);
+  }
   if (!result.record || typeof result.record !== "object" || Array.isArray(result.record)) {
     throw new Error("The JSONBin record must be a JSON object.");
   }
@@ -101,6 +116,18 @@ function staticUpdateState(record) {
       return update;
     })
   };
+}
+
+function updatePreview() {
+  const title = updateTitleInput.value.trim();
+  const message = updateMessageInput.value.trim();
+  const version = updateVersionInput.value.trim();
+  document.getElementById("updatePreviewTitle").textContent = title || "Your update title goes here";
+  document.getElementById("updatePreviewMessage").textContent =
+    message || "Your announcement will appear in a welcome popup when players open the Christmas game link.";
+  document.getElementById("updatePreviewVersion").textContent = version ? `Version ${version}` : "No version added";
+  document.getElementById("titleCount").textContent = `${updateTitleInput.value.length} / 100`;
+  document.getElementById("messageCount").textContent = `${updateMessageInput.value.length} / 2000`;
 }
 
 async function mutateStaticJsonBin(mutate) {
@@ -429,7 +456,8 @@ staticLoginForm.addEventListener("submit", async event => {
   try {
     const record = await fetchJsonBinRecord();
     staticUpdateState(record);
-    const playerUrl = new URL("./christmas.html", window.location.href);
+    const playerUrl = new URL("./index.html", window.location.href);
+    playerUrl.searchParams.set("christmasBin", binId);
     playerUrl.searchParams.set("updatesBin", binId);
     playerGameLink.href = playerUrl.toString();
     playerGameLink.hidden = false;
@@ -442,6 +470,11 @@ staticLoginForm.addEventListener("submit", async event => {
     loginStatus.classList.add("error");
   }
 });
+
+updateTitleInput.addEventListener("input", updatePreview);
+updateVersionInput.addEventListener("input", updatePreview);
+updateMessageInput.addEventListener("input", updatePreview);
+updatePreview();
 
 refreshButton.addEventListener("click", () => refreshDashboard(true));
 document.getElementById("logoutButton").addEventListener("click", async () => {

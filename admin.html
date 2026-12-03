@@ -26,6 +26,7 @@
       </form>
       <button id="staticConnectLink" class="text-button" type="button" hidden>Using GitHub Pages? Connect JSONBin</button>
       <form id="staticLoginForm" hidden>
+        <p class="connection-tip"><strong>Quick setup:</strong> create a JSONBin with a <code>christmasMode</code> boolean and an <code>updates</code> array, then enter its Bin ID and Master Key here.</p>
         <label for="binId">JSONBin bin ID</label>
         <input id="binId" name="binId" autocomplete="off" required>
         <label for="binKey">JSONBin Master Key</label>
@@ -53,7 +54,7 @@
       <section id="staticModeNotice" class="panel static-notice" hidden>
         GitHub Pages mode: Christmas settings and player updates use JSONBin directly. Live server stats and room controls need a Node backend.
         <p>To show announcements to visitors, the bin must allow public reads. The player link includes the bin ID, never the Master Key.</p>
-        <a id="playerGameLink" class="back-link" href="./christmas.html" hidden>Open Christmas game with updates 🎄</a>
+        <a id="playerGameLink" class="back-link" href="./index.html" hidden>Open game with holiday mode + updates 🎄</a>
       </section>
       <section id="statsGrid" class="stats-grid" aria-label="Live game statistics"></section>
 
@@ -87,6 +88,7 @@
             <div>
               <label for="updateTitle">Update title</label>
               <input id="updateTitle" name="title" maxlength="100" placeholder="🎄 Holiday event is here!" required>
+              <small id="titleCount" class="field-count">0 / 100</small>
             </div>
             <div>
               <label for="updateVersion">Version (optional)</label>
@@ -95,11 +97,18 @@
           </div>
           <label for="updateMessage">What’s new?</label>
           <textarea id="updateMessage" name="message" rows="4" maxlength="2000" placeholder="Tell players about new features, events, or fixes…" required></textarea>
+          <small id="messageCount" class="field-count">0 / 2000</small>
           <div class="update-submit-row">
             <p id="updatesStatus" class="status" role="status" aria-live="polite">A fresh update pops up for players when they visit the Christmas game.</p>
             <button id="publishUpdateButton" class="primary" type="submit" disabled>Publish update 🚀</button>
           </div>
         </form>
+        <aside class="update-preview" aria-live="polite">
+          <span class="preview-label">👀 PLAYER PREVIEW</span>
+          <h3 id="updatePreviewTitle">Your update title goes here</h3>
+          <p id="updatePreviewMessage">Your announcement will appear in a welcome popup when players open the Christmas game link.</p>
+          <small id="updatePreviewVersion">No version added</small>
+        </aside>
         <div id="updatesList" class="updates-list" aria-label="Published updates"></div>
       </section>
 

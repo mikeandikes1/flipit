@@ -1262,19 +1262,81 @@ newGame();
   document.head.append(style);
 
   async function syncHolidayMode() {
+    const params = new URLSearchParams(window.location.search);
+    const binId = params.get("christmasBin") || params.get("updatesBin");
+    if (!binId && window.location.hostname.endsWith(".github.io")) return false;
     try {
-      const response = await fetch("/api/christmas-mode", { cache: "no-store" });
+      const endpoint = binId
+        ? `https://api.jsonbin.io/v3/b/${encodeURIComponent(binId)}/latest`
+        : "/api/christmas-mode";
+      const response = await fetch(endpoint, { cache: "no-store" });
       if (!response.ok) throw new Error(`server returned ${response.status}`);
-      const state = await response.json();
-      const enabled = state.enabled === true;
+      const result = await response.json();
+      const enabled = binId ? result.record?.christmasMode === true : result.enabled === true;
       document.documentElement.dataset.christmasMode = enabled ? "on" : "off";
       banner.hidden = !enabled;
+      if (enabled) {
+        const gameUrl = new URL("./christmas.html", window.location.href);
+        for (const [key, value] of params) {
+          if (key !== "christmasBin") gameUrl.searchParams.set(key, value);
+        }
+        if (binId && !gameUrl.searchParams.has("updatesBin")) {
+          gameUrl.searchParams.set("updatesBin", binId);
+        }
+        window.location.replace(gameUrl.toString());
+        return true;
+      }
+      return false;
     } catch (error) {
       console.warn("Could not sync Christmas mode:", error);
+      return false;
     }
   }
 
-  syncHolidayMode();
+  async function showWelcomeUpdate() {
+    const params = new URLSearchParams(window.location.search);
+    const binId = params.get("updatesBin") || params.get("christmasBin");
+    const fallback = {
+      id: "welcome-1",
+      title: "Welcome to FLIPIT!",
+      version: "welcome-1",
+      message: "🎉 Welcome to FlipIt! Check back for game news, seasonal events, and new features. Good luck cracking today’s word!"
+    };
+    let update = fallback;
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 2500);
+    try {
+      const endpoint = binId
+        ? `https://api.jsonbin.io/v3/b/${encodeURIComponent(binId)}/latest`
+        : "/api/updates";
+      const response = await fetch(endpoint, { cache: "no-store", signal: controller.signal });
+      if (!response.ok) throw new Error(`server returned ${response.status}`);
+      const result = await response.json();
+      const updates = binId ? result.record?.updates : result?.updates;
+      if (!Array.isArray(updates)) throw new Error("the update list is malformed");
+      if (updates.length && typeof updates[0].id === "string"
+        && typeof updates[0].title === "string" && typeof updates[0].message === "string") {
+        update = updates[0];
+      }
+    } catch (error) {
+      console.warn("Could not load published updates:", error);
+    } finally {
+      window.clearTimeout(timeout);
+    }
+
+    const seenKey = update === fallback ? "flipit_seen_update_version" : "flipit_seen_update_id";
+    const updateId = update === fallback ? update.version : update.id;
+    try {
+      if (localStorage.getItem(seenKey) === updateId) return;
+      localStorage.setItem(seenKey, updateId);
+    } catch {}
+    const version = update.version ? ` · Version ${update.version}` : "";
+    showModal(`🎁 ${update.title}${version}`, update.message);
+  }
+
+  syncHolidayMode().then(redirected => {
+    if (!redirected) showWelcomeUpdate();
+  });
   window.setInterval(syncHolidayMode, 180_000);
 })();
 </script>
