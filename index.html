@@ -1243,5 +1243,40 @@ newGame();
   $("ownerHidePanel")?.addEventListener("click",lock);
 })();
 </script>
+<script>
+(() => {
+  const banner = document.createElement("aside");
+  banner.className = "holiday-banner";
+  banner.setAttribute("role", "status");
+  banner.textContent = "🎄 FlipIt Holiday Mode is on · Let it snow! 🎁";
+  banner.hidden = true;
+  document.body.prepend(banner);
+
+  const style = document.createElement("style");
+  style.textContent = `
+    .holiday-banner { position: relative; z-index: 21; padding: 10px 16px; background: linear-gradient(90deg, #176b3a, #a92f40, #176b3a); color: #fff; font: 800 13px/1.3 system-ui, sans-serif; text-align: center; letter-spacing: .03em; }
+    html[data-christmas-mode="on"] body::after { position: fixed; z-index: 20; inset: -100px 0 0; pointer-events: none; content: ""; opacity: .46; background-image: radial-gradient(circle, #fff 1.4px, transparent 2px), radial-gradient(circle, #e6f4ff 1px, transparent 2px); background-size: 78px 78px, 113px 113px; animation: flipit-snowfall 12s linear infinite; }
+    @keyframes flipit-snowfall { to { background-position: 0 300px, 40px 360px; } }
+    @media (prefers-reduced-motion: reduce) { html[data-christmas-mode="on"] body::after { animation: none; } }
+  `;
+  document.head.append(style);
+
+  async function syncHolidayMode() {
+    try {
+      const response = await fetch("/api/christmas-mode", { cache: "no-store" });
+      if (!response.ok) throw new Error(`server returned ${response.status}`);
+      const state = await response.json();
+      const enabled = state.enabled === true;
+      document.documentElement.dataset.christmasMode = enabled ? "on" : "off";
+      banner.hidden = !enabled;
+    } catch (error) {
+      console.warn("Could not sync Christmas mode:", error);
+    }
+  }
+
+  syncHolidayMode();
+  window.setInterval(syncHolidayMode, 180_000);
+})();
+</script>
 </body>
 </html>

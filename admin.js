@@ -10,7 +10,13 @@ const roomsTableBody = document.getElementById("roomsTableBody");
 const emptyRooms = document.getElementById("emptyRooms");
 const refreshButton = document.getElementById("refreshButton");
 const clearFinishedButton = document.getElementById("clearFinishedButton");
+const christmasToggle = document.getElementById("christmasToggle");
+const binStatus = document.getElementById("binStatus");
+const modeBadge = document.getElementById("modeBadge");
+const syncedAt = document.getElementById("syncedAt");
 let refreshTimer;
+let christmasState;
+let christmasTogglePending = false;
 
 async function request(path, options = {}) {
   const response = await fetch(path, {
@@ -18,7 +24,12 @@ async function request(path, options = {}) {
     credentials: "same-origin",
     headers: { "Content-Type": "application/json", ...options.headers }
   });
-  const result = await response.json();
+  let result;
+  try {
+    result = await response.json();
+  } catch {
+    throw new Error(`The server returned an unreadable response (${response.status}).`);
+  }
   if (!response.ok) {
     const error = new Error(result.error || `Request failed (${response.status}).`);
     error.status = response.status;
@@ -40,17 +51,21 @@ function showDashboard() {
   loginPanel.hidden = true;
   dashboardPanel.hidden = false;
   clearInterval(refreshTimer);
-  refreshTimer = setInterval(refreshDashboard, 30000);
+  refreshTimer = setInterval(() => refreshDashboard(false), 30_000);
 }
 
-function addStat(label, value) {
+function addStat(label, value, emoji) {
   const card = document.createElement("article");
   card.className = "stat-card";
+  const icon = document.createElement("span");
+  icon.className = "stat-icon";
+  icon.textContent = emoji;
   const title = document.createElement("span");
+  title.className = "stat-label";
   title.textContent = label;
   const number = document.createElement("strong");
   number.textContent = value;
-  card.append(title, number);
+  card.append(icon, title, number);
   statsGrid.appendChild(card);
 }
 
@@ -63,16 +78,16 @@ function formatDuration(seconds) {
 function renderStats(stats) {
   statsGrid.replaceChildren();
   [
-    ["Server uptime", formatDuration(stats.uptimeSeconds)],
-    ["Rooms in memory", stats.rooms],
-    ["Rooms waiting", stats.waitingRooms],
-    ["Rooms in progress", stats.activeRooms],
-    ["Players connected", stats.players],
-    ["Rooms created", stats.totalRoomsCreated],
-    ["Rounds started", stats.totalRoundsStarted],
-    ["Valid guesses", stats.totalGuesses],
-    ["Word list size", stats.wordCount]
-  ].forEach(([label, value]) => addStat(label, value));
+    ["Server uptime", formatDuration(stats.uptimeSeconds), "⏱️"],
+    ["Rooms in memory", stats.rooms, "🏠"],
+    ["Rooms waiting", stats.waitingRooms, "⏳"],
+    ["Rooms in progress", stats.activeRooms, "🎯"],
+    ["Players connected", stats.players, "🧑‍🎄"],
+    ["Rooms created", stats.totalRoomsCreated, "🚀"],
+    ["Rounds started", stats.totalRoundsStarted, "🔁"],
+    ["Valid guesses", stats.totalGuesses, "🔤"],
+    ["Word list size", stats.wordCount.toLocaleString(), "📚"]
+  ].forEach(([label, value, emoji]) => addStat(label, String(value), emoji));
 }
 
 function renderRooms(rooms) {
@@ -107,14 +122,47 @@ function renderRooms(rooms) {
   }
 }
 
-async function refreshDashboard() {
-  dashboardStatus.textContent = "Refreshing…";
+function renderChristmasMode(state) {
+  christmasState = state;
+  const enabled = state.enabled;
+  modeBadge.dataset.enabled = String(enabled);
+  modeBadge.textContent = enabled ? "🎄 HOLIDAY MAGIC ON" : "🎁 OFF DUTY";
+  christmasToggle.textContent = enabled ? "Turn off Christmas" : "Turn on Christmas";
+  christmasToggle.setAttribute("aria-pressed", String(enabled));
+  christmasToggle.disabled = !state.configured || christmasTogglePending;
+  binStatus.textContent = state.configured
+    ? "✅ JSONBin connected · your game setting is in sync."
+    : "🔧 Not connected yet. Set JSONBIN_BIN_ID and JSONBIN_API_KEY on the server.";
+  binStatus.classList.toggle("error", !state.configured);
+  syncedAt.textContent = state.syncedAt
+    ? `Last checked ${new Date(state.syncedAt).toLocaleString()}`
+    : "Connect JSONBin to save and sync this setting.";
+}
+
+async function refreshChristmasMode(force = false) {
+  try {
+    const state = await request(`/api/admin/christmas-mode${force ? "?refresh=1" : ""}`);
+    renderChristmasMode(state);
+  } catch (error) {
+    if (error.status === 401) {
+      showLogin("Your admin session expired. Please sign in again.");
+      return;
+    }
+    binStatus.textContent = `⚠️ JSONBin could not be reached: ${error.message}`;
+    binStatus.classList.add("error");
+    christmasToggle.disabled = true;
+  }
+}
+
+async function refreshDashboard(force = true) {
+  dashboardStatus.textContent = "Checking the workshop…";
   dashboardStatus.classList.remove("error");
   try {
     const stats = await request("/api/admin/stats");
     renderStats(stats);
     renderRooms(stats.recentRooms);
-    dashboardStatus.textContent = `Updated ${new Date().toLocaleTimeString()}.`;
+    await refreshChristmasMode(force);
+    dashboardStatus.textContent = `Updated ${new Date().toLocaleTimeString()}. The workshop is humming!`;
   } catch (error) {
     if (error.status === 401) {
       showLogin("Your admin session expired. Please sign in again.");
@@ -129,7 +177,7 @@ async function closeRoom(code) {
   if (!window.confirm(`Close room ${code}? Players will be disconnected.`)) return;
   try {
     await request(`/api/admin/rooms/${encodeURIComponent(code)}`, { method: "DELETE" });
-    await refreshDashboard();
+    await refreshDashboard(false);
   } catch (error) {
     dashboardStatus.textContent = error.message;
     dashboardStatus.classList.add("error");
@@ -138,7 +186,7 @@ async function closeRoom(code) {
 
 loginForm.addEventListener("submit", async event => {
   event.preventDefault();
-  loginStatus.textContent = "Signing in…";
+  loginStatus.textContent = "Opening the workshop…";
   loginStatus.classList.remove("error");
   const passwordInput = document.getElementById("password");
   try {
@@ -148,7 +196,7 @@ loginForm.addEventListener("submit", async event => {
     });
     passwordInput.value = "";
     showDashboard();
-    await refreshDashboard();
+    await refreshDashboard(true);
   } catch (error) {
     loginStatus.textContent = error.message;
     loginStatus.classList.add("error");
@@ -156,7 +204,7 @@ loginForm.addEventListener("submit", async event => {
   }
 });
 
-refreshButton.addEventListener("click", refreshDashboard);
+refreshButton.addEventListener("click", () => refreshDashboard(true));
 document.getElementById("logoutButton").addEventListener("click", async () => {
   try {
     await request("/api/admin/logout", { method: "POST" });
@@ -167,12 +215,40 @@ document.getElementById("logoutButton").addEventListener("click", async () => {
   }
 });
 
+christmasToggle.addEventListener("click", async () => {
+  if (!christmasState?.configured || christmasTogglePending) return;
+  christmasTogglePending = true;
+  christmasToggle.disabled = true;
+  binStatus.textContent = "🧝 Elves are updating the JSONBin record…";
+  binStatus.classList.remove("error");
+  try {
+    const state = await request("/api/admin/christmas-mode", {
+      method: "POST",
+      body: JSON.stringify({ enabled: !christmasState.enabled })
+    });
+    renderChristmasMode(state);
+    dashboardStatus.textContent = state.enabled
+      ? "🎄 Christmas mode is live! Let it snow!"
+      : "Christmas mode switched off. Back to regular word wizardry.";
+  } catch (error) {
+    if (error.status === 401) {
+      showLogin("Your admin session expired. Please sign in again.");
+      return;
+    }
+    binStatus.textContent = `⚠️ Could not update Christmas mode: ${error.message}`;
+    binStatus.classList.add("error");
+  } finally {
+    christmasTogglePending = false;
+    christmasToggle.disabled = !christmasState?.configured;
+  }
+});
+
 clearFinishedButton.addEventListener("click", async () => {
-  if (!window.confirm("Remove all finished rooms? This cannot be undone.")) return;
+  if (!window.confirm("Sweep all finished rooms out of the workshop? This cannot be undone.")) return;
   try {
     const result = await request("/api/admin/rooms/clear-finished", { method: "POST" });
-    dashboardStatus.textContent = `Removed ${result.removed} finished room${result.removed === 1 ? "" : "s"}.`;
-    await refreshDashboard();
+    dashboardStatus.textContent = `🧹 Cleared ${result.removed} finished room${result.removed === 1 ? "" : "s"}.`;
+    await refreshDashboard(false);
   } catch (error) {
     dashboardStatus.textContent = error.message;
     dashboardStatus.classList.add("error");

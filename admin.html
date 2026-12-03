@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <title>FlipIt Admin</title>
+  <title>FlipIt Admin · Holiday Control Room</title>
   <link rel="stylesheet" href="/admin.css">
   <script src="/admin.js" defer></script>
 </head>
@@ -12,44 +12,61 @@
   <main class="shell">
     <header class="topbar">
       <a class="brand" href="/">FLIPIT <span>ADMIN</span></a>
-      <a class="back-link" href="/">Back to game</a>
+      <a class="back-link" href="/">🎮 Back to game</a>
     </header>
 
     <section id="loginPanel" class="panel login-panel" aria-labelledby="loginTitle">
-      <p class="eyebrow">SERVER CONTROL</p>
-      <h1 id="loginTitle">Admin sign in</h1>
-      <p class="muted">Use the administrator password configured for this server.</p>
+      <p class="eyebrow">🎅 NORTH POLE · SERVER CONTROL</p>
+      <h1 id="loginTitle">Elf access only</h1>
+      <p class="muted">Sign in to manage the game and turn the holiday magic on or off.</p>
       <form id="loginForm">
         <label for="password">Admin password</label>
         <input id="password" name="password" type="password" autocomplete="current-password" required>
-        <button class="primary" type="submit">Sign in</button>
+        <button class="primary" type="submit">Unlock the workshop ✨</button>
       </form>
       <p id="loginStatus" class="status" role="status" aria-live="polite"></p>
     </section>
 
     <section id="dashboardPanel" hidden aria-labelledby="dashboardTitle">
-      <div class="heading-row">
+      <div class="heading-row page-heading">
         <div>
-          <p class="eyebrow">LIVE SERVER OVERVIEW</p>
-          <h1 id="dashboardTitle">Admin dashboard</h1>
-          <p class="muted">Operational metrics reset when the server restarts.</p>
+          <p class="eyebrow">🎄 THE WORKSHOP IS OPEN</p>
+          <h1 id="dashboardTitle">Holiday control room</h1>
+          <p class="muted">A little game ops, a lot of seasonal cheer. Server stats reset on restart.</p>
         </div>
         <div class="toolbar">
-          <button id="refreshButton" type="button">Refresh</button>
+          <button id="refreshButton" type="button">↻ Refresh</button>
           <button id="logoutButton" type="button">Sign out</button>
         </div>
       </div>
 
       <p id="dashboardStatus" class="status" role="status" aria-live="polite"></p>
-      <section id="statsGrid" class="stats-grid" aria-label="Server statistics"></section>
+      <section id="statsGrid" class="stats-grid" aria-label="Live game statistics"></section>
+
+      <section class="panel holiday-panel" aria-labelledby="holidayTitle">
+        <div class="holiday-copy">
+          <p class="eyebrow">✨ ONE-CLICK FESTIVE TAKEOVER</p>
+          <h2 id="holidayTitle">Christmas mode</h2>
+          <p class="muted">Give every player a sprinkle of holiday magic. This switch updates your JSONBin setting and the game picks it up automatically.</p>
+          <p id="binStatus" class="bin-status" role="status" aria-live="polite">Checking the sleigh connection…</p>
+          <p id="syncedAt" class="synced-at"></p>
+        </div>
+        <div class="holiday-action">
+          <span id="modeBadge" class="mode-badge" data-enabled="false">🎁 OFF DUTY</span>
+          <button id="christmasToggle" class="christmas-toggle" type="button" aria-pressed="false" disabled>
+            Turn on Christmas
+          </button>
+          <span class="toggle-hint">Changes apply to players automatically</span>
+        </div>
+      </section>
 
       <section class="panel rooms-panel" aria-labelledby="roomsTitle">
         <div class="heading-row">
           <div>
-            <h2 id="roomsTitle">Recent rooms</h2>
-            <p class="muted">Up to 100 rooms, ordered by recent activity. Room answers are never shown.</p>
+            <h2 id="roomsTitle">🛷 Recent rooms</h2>
+            <p class="muted">Up to 100 rooms, newest activity first. Secret answers stay secret.</p>
           </div>
-          <button id="clearFinishedButton" class="danger" type="button">Clear finished rooms</button>
+          <button id="clearFinishedButton" class="danger" type="button">Sweep finished rooms</button>
         </div>
         <div class="table-wrap">
           <table>
@@ -59,7 +76,7 @@
             <tbody id="roomsTableBody"></tbody>
           </table>
         </div>
-        <p id="emptyRooms" class="muted empty" hidden>No active rooms to show.</p>
+        <p id="emptyRooms" class="muted empty" hidden>No rooms right now. The elves are waiting for players!</p>
       </section>
       <p class="security-note">Signed-in admin actions use a short-lived, HttpOnly, SameSite session cookie.</p>
     </section>

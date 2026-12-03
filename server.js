@@ -11,6 +11,9 @@ const ROOM_TTL_MS = 60 * 60 * 1000;
 const MAX_ROOMS = 500;
 const MAX_LEADERBOARD_PLAYERS = 10_000;
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const JSONBIN_BIN_ID = process.env.JSONBIN_BIN_ID || "";
+const JSONBIN_API_KEY = process.env.JSONBIN_API_KEY || "";
+const JSONBIN_CACHE_TTL_MS = 120_000;
 const PAGE_PATH = path.join(__dirname, "index.html");
 const PAGE = fs.readFileSync(PAGE_PATH);
 const LEADERBOARD_PATH = path.resolve(process.env.LEADERBOARD_FILE || path.join(__dirname, "flipit-leaderboard.json"));
@@ -41,6 +44,9 @@ const serverStartedAt = Date.now();
 let totalRoomsCreated = 0;
 let totalRoundsStarted = 0;
 let totalGuesses = 0;
+let christmasModeCache = null;
+let christmasModeCacheAt = 0;
+let christmasModeUpdateQueue = Promise.resolve();
 
 class HttpError extends Error {
   constructor(status, message) {
@@ -293,6 +299,77 @@ function getAdminRoomStats() {
   };
 }
 
+function isJsonBinConfigured() {
+  return Boolean(JSONBIN_BIN_ID && JSONBIN_API_KEY);
+}
+
+async function requestJsonBin(method, record) {
+  if (!isJsonBinConfigured()) {
+    throw new HttpError(503, "Configure JSONBIN_BIN_ID and JSONBIN_API_KEY to control Christmas mode.");
+  }
+  let response;
+  try {
+    response = await fetch(`https://api.jsonbin.io/v3/b/${encodeURIComponent(JSONBIN_BIN_ID)}${method === "GET" ? "/latest" : ""}`, {
+      method,
+      headers: {
+        "Content-Type": "application/json",
+        "X-Master-Key": JSONBIN_API_KEY
+      },
+      ...(record ? { body: JSON.stringify(record) } : {}),
+      signal: AbortSignal.timeout(10_000)
+    });
+  } catch (error) {
+    throw new HttpError(502, `Could not reach JSONBin: ${error.message}`);
+  }
+  let result;
+  try {
+    result = await response.json();
+  } catch {
+    throw new HttpError(502, "JSONBin returned an unreadable response.");
+  }
+  if (!response.ok) {
+    throw new HttpError(502, `JSONBin request failed (${response.status}). Check the bin ID and API key.`);
+  }
+  return result;
+}
+
+function christmasModeState(enabled, syncedAt = new Date().toISOString()) {
+  return { configured: isJsonBinConfigured(), enabled, syncedAt };
+}
+
+async function readChristmasMode(forceRefresh = false) {
+  if (!isJsonBinConfigured()) return christmasModeState(false, null);
+  if (!forceRefresh && christmasModeCache && Date.now() - christmasModeCacheAt < JSONBIN_CACHE_TTL_MS) {
+    return christmasModeCache;
+  }
+  const result = await requestJsonBin("GET");
+  if (!result.record || typeof result.record !== "object" || Array.isArray(result.record)) {
+    throw new HttpError(502, "The JSONBin record must be a JSON object.");
+  }
+  if ("christmasMode" in result.record && typeof result.record.christmasMode !== "boolean") {
+    throw new HttpError(502, "The JSONBin christmasMode value must be true or false.");
+  }
+  christmasModeCache = christmasModeState(result.record.christmasMode === true);
+  christmasModeCacheAt = Date.now();
+  return christmasModeCache;
+}
+
+async function updateChristmasMode(enabled) {
+  const update = christmasModeUpdateQueue.then(async () => {
+    const result = await requestJsonBin("GET");
+    if (!result.record || typeof result.record !== "object" || Array.isArray(result.record)) {
+      throw new HttpError(502, "The JSONBin record must be a JSON object.");
+    }
+    const record = { ...result.record, christmasMode: enabled };
+    await requestJsonBin("PUT", record);
+    christmasModeCache = christmasModeState(enabled);
+    christmasModeCacheAt = Date.now();
+    return christmasModeCache;
+  });
+  christmasModeUpdateQueue = update.catch(() => {});
+  return update;
+}
+
 async function handleAdminApi(request, response, url) {
   if (request.method === "POST" && url.pathname === "/api/admin/login") {
     if (!isAdminOrigin(request)) throw new HttpError(403, "Sign-in request origin was rejected.");
@@ -344,6 +421,19 @@ async function handleAdminApi(request, response, url) {
   requireAdmin(request);
   if (request.method === "GET" && url.pathname === "/api/admin/stats") {
     sendJson(response, 200, getAdminRoomStats());
+    return;
+  }
+
+  if (request.method === "GET" && url.pathname === "/api/admin/christmas-mode") {
+    sendJson(response, 200, await readChristmasMode(url.searchParams.get("refresh") === "1"));
+    return;
+  }
+
+  if (request.method === "POST" && url.pathname === "/api/admin/christmas-mode") {
+    if (!isAdminOrigin(request)) throw new HttpError(403, "Admin action origin was rejected.");
+    const body = await readJson(request);
+    if (typeof body.enabled !== "boolean") throw new HttpError(400, "Christmas mode must be true or false.");
+    sendJson(response, 200, await updateChristmasMode(body.enabled));
     return;
   }
 
@@ -474,6 +564,11 @@ function joinRoom(code, name, profileId) {
 }
 
 async function handleApi(request, response, url) {
+  if (request.method === "GET" && url.pathname === "/api/christmas-mode") {
+    sendJson(response, 200, await readChristmasMode());
+    return;
+  }
+
   if (request.method === "GET" && url.pathname === "/api/leaderboard") {
     sendJson(response, 200, publicLeaderboard());
     return;

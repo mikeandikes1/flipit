@@ -27,4 +27,15 @@ Set a strong administrator password of at least 16 characters before starting th
 ADMIN_PASSWORD="use-a-long-unique-secret-here" node server.js
 ```
 
-Open `/admin` on the same server to view in-memory room, player, round, and guess statistics. The dashboard can close an individual room or remove all finished rooms. Metrics reset when the server restarts, and the dashboard does not display room answers. Admin sign-in is rate-limited and uses an in-memory, 30-minute HttpOnly/SameSite session; access is unavailable until a 16-character `ADMIN_PASSWORD` is configured. Use HTTPS for admin access outside localhost. If TLS terminates at a trusted reverse proxy, set `TRUST_PROXY=true` so the admin session cookie receives the `Secure` attribute. Only enable that option when the server is actually behind a trusted proxy.
+Open `/admin` on the same server to view in-memory room, player, round, and guess statistics. The dashboard can close an individual room or remove all finished rooms. Metrics reset when the server restarts, and the dashboard does not display room answers. Admin sign-in is rate-limited and uses an in-memory, 30-minute HttpOnly/SameSite session; access is unavailable until a 16-character `ADMIN_PASSWORD` is configured.
+
+To use the holiday switch, create a JSONBin containing an object such as `{"christmasMode":false}` and configure its bin ID and master key on the server:
+
+```sh
+JSONBIN_BIN_ID="your-bin-id" \
+JSONBIN_API_KEY="your-jsonbin-master-key" \
+ADMIN_PASSWORD="use-a-long-unique-secret-here" \
+node server.js
+```
+
+The admin switch updates only the `christmasMode` field, preserving the rest of the JSONBin record. The game checks the setting automatically and shows a festive banner and snowfall when it is on. Keep the JSONBin key server-side; it is never sent to browsers. Without both JSONBin settings, the admin page still works but displays that the holiday switch is not configured. Use HTTPS for admin access outside localhost. If TLS terminates at a trusted reverse proxy, set `TRUST_PROXY=true` so the admin session cookie receives the `Secure` attribute. Only enable that option when the server is actually behind a trusted proxy.

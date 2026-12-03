@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>FlipIt Admin</title>
+  <link rel="stylesheet" href="/admin.css">
+  <script src="/admin.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="/">FLIPIT <span>ADMIN</span></a>
+      <a class="back-link" href="/">Back to game</a>
+    </header>
+
+    <section id="loginPanel" class="panel login-panel" aria-labelledby="loginTitle">
+      <p class="eyebrow">SERVER CONTROL</p>
+      <h1 id="loginTitle">Admin sign in</h1>
+      <p class="muted">Use the administrator password configured for this server.</p>
+      <form id="loginForm">
+        <label for="password">Admin password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+        <button class="primary" type="submit">Sign in</button>
+      </form>
+      <p id="loginStatus" class="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="dashboardPanel" hidden aria-labelledby="dashboardTitle">
+      <div class="heading-row">
+        <div>
+          <p class="eyebrow">LIVE SERVER OVERVIEW</p>
+          <h1 id="dashboardTitle">Admin dashboard</h1>
+          <p class="muted">Operational metrics reset when the server restarts.</p>
+        </div>
+        <div class="toolbar">
+          <button id="refreshButton" type="button">Refresh</button>
+          <button id="logoutButton" type="button">Sign out</button>
+        </div>
+      </div>
+
+      <p id="dashboardStatus" class="status" role="status" aria-live="polite"></p>
+      <section id="statsGrid" class="stats-grid" aria-label="Server statistics"></section>
+
+      <section class="panel rooms-panel" aria-labelledby="roomsTitle">
+        <div class="heading-row">
+          <div>
+            <h2 id="roomsTitle">Recent rooms</h2>
+            <p class="muted">Up to 100 rooms, ordered by recent activity. Room answers are never shown.</p>
+          </div>
+          <button id="clearFinishedButton" class="danger" type="button">Clear finished rooms</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Room</th><th>Status</th><th>Players</th><th>Round</th><th>Last activity</th><th>Action</th></tr>
+            </thead>
+            <tbody id="roomsTableBody"></tbody>
+          </table>
+        </div>
+        <p id="emptyRooms" class="muted empty" hidden>No active rooms to show.</p>
+      </section>
+      <p class="security-note">Signed-in admin actions use a short-lived, HttpOnly, SameSite session cookie.</p>
+    </section>
+  </main>
+</body>
+</html>
