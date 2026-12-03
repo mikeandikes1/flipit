@@ -1245,7 +1245,7 @@ newGame();
 </script>
 <script>
 (() => {
-  const publicUpdatesBinId = "b11975f9ae09061bb952f6a";
+  const publicUpdatesBinId = "6b11975f9ae09061bb952f6a";
   const isGitHubPages = window.location.hostname.endsWith(".github.io");
   const banner = document.createElement("aside");
   banner.className = "holiday-banner";
@@ -1314,9 +1314,9 @@ newGame();
       const response = await fetch(endpoint, { cache: "no-store", signal: controller.signal });
       if (!response.ok) {
         updateLoadError = response.status === 400
-          ? "The public JSONBin ID is invalid. Reconnect in the admin page and open its generated game link."
+          ? "JSONBin rejected the Bin ID. Check the ID in the admin page."
           : response.status === 401 || response.status === 403
-            ? "JSONBin is blocking public reads. Allow public reads so the game can load announcements."
+            ? "This JSONBin is private. In JSONBin, allow public reads so the game can check Christmas mode and load announcements."
             : `The announcement feed returned HTTP ${response.status}.`;
         throw new Error(updateLoadError);
       }

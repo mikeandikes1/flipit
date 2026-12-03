@@ -1128,16 +1128,16 @@ async function showReleaseUpdate(){
   try{
     const params=new URLSearchParams(window.location.search);
     updatesBin=params.get("updatesBin")
-      ||(window.location.hostname.endsWith(".github.io")?"b11975f9ae09061bb952f6a":"");
+      ||(window.location.hostname.endsWith(".github.io")?"6b11975f9ae09061bb952f6a":"");
     const updatesUrl=updatesBin
       ? `https://api.jsonbin.io/v3/b/${encodeURIComponent(updatesBin)}/latest`
       : "/api/updates";
     const response=await fetch(updatesUrl,{cache:"no-store",signal:controller.signal});
     if(!response.ok){
       updateLoadError=response.status===400
-        ?"The public JSONBin ID is invalid. Reconnect in the admin page and open its generated game link."
+        ?"JSONBin rejected the Bin ID. Check the ID in the admin page."
         :response.status===401||response.status===403
-          ?"JSONBin is blocking public reads. Allow public reads so the game can load announcements."
+          ?"This JSONBin is private. In JSONBin, allow public reads so the game can load announcements."
           :`The announcement feed returned HTTP ${response.status}.`;
       throw new Error(updateLoadError);
     }
