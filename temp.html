@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+<body>
+  <h2 id="status">Renaming bin...</h2>
+  <script>
+    fetch('https://jsonbin.io', {
+      method: 'PUT',
+      headers: {
+        'X-Master-Key': '$2a$10$yM6HPmcx6ymMTcCceJ5cteVEZ9BNO54KfB9Kui4In.rfOqC3epo66',
+        'X-Bin-Name': 'mikeandikes1'
+      }
+    })
+    .then(res => res.json())
+    .then(data => {
+      document.getElementById('status').innerText = JSON.stringify(data, null, 2);
+    })
+    .catch(err => {
+      document.getElementById('status').innerText = 'Error: ' + err.message;
+    });
+  </script>
+</body>
+</html>
