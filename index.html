@@ -1265,6 +1265,28 @@ newGame();
 
   async function syncHolidayMode() {
     const params = new URLSearchParams(window.location.search);
+    const now = new Date();
+    const month = now.getMonth();
+    const day = now.getDate();
+    const seasonalPage = month === 11 && day <= 25
+      ? "christmas.html"
+      : (month === 11 && day >= 26) || (month === 0 && day === 1)
+        ? "newyear.html"
+        : "";
+    if (seasonalPage) {
+      const seasonalUrl = new URL(`./${seasonalPage}`, window.location.href);
+      for (const [key, value] of params) {
+        if (key !== "christmas" && key !== "christmasBin") seasonalUrl.searchParams.set(key, value);
+      }
+      if (seasonalPage === "christmas.html" && !seasonalUrl.searchParams.has("updatesBin")) {
+        try {
+          const savedBinId = localStorage.getItem("flipit_christmas_bin_id");
+          if (savedBinId) seasonalUrl.searchParams.set("updatesBin", savedBinId);
+        } catch {}
+      }
+      window.location.replace(seasonalUrl.toString());
+      return true;
+    }
     let savedMode = null;
     try {
       savedMode = localStorage.getItem("flipit_christmas_mode");
@@ -1273,6 +1295,12 @@ newGame();
       const gameUrl = new URL("./christmas.html", window.location.href);
       for (const [key, value] of params) {
         if (key !== "christmas" && key !== "christmasBin") gameUrl.searchParams.set(key, value);
+      }
+      if (!gameUrl.searchParams.has("updatesBin")) {
+        try {
+          const savedBinId = localStorage.getItem("flipit_christmas_bin_id");
+          if (savedBinId) gameUrl.searchParams.set("updatesBin", savedBinId);
+        } catch {}
       }
       window.location.replace(gameUrl.toString());
       return true;
@@ -1318,20 +1346,32 @@ newGame();
     };
     let update = fallback;
     let updateLoadError = "";
-    let updateFromPlayerLink = false;
+    let updateAvailableLocally = false;
     try {
       const sharedUpdate = JSON.parse(params.get("announcement") || "null");
       if (sharedUpdate && typeof sharedUpdate.id === "string"
         && typeof sharedUpdate.title === "string" && sharedUpdate.title.length <= 100
         && typeof sharedUpdate.message === "string" && sharedUpdate.message.length <= 2000) {
         update = sharedUpdate;
-        updateFromPlayerLink = true;
+        updateAvailableLocally = true;
       }
     } catch {}
+    if (!updateAvailableLocally) {
+      try {
+        const cached = JSON.parse(localStorage.getItem("flipit_published_updates_v1") || "null");
+        const cachedUpdate = cached?.binId === binId && Array.isArray(cached.updates) ? cached.updates[0] : null;
+        if (cachedUpdate && typeof cachedUpdate.id === "string"
+          && typeof cachedUpdate.title === "string" && cachedUpdate.title.length <= 100
+          && typeof cachedUpdate.message === "string" && cachedUpdate.message.length <= 2000) {
+          update = cachedUpdate;
+          updateAvailableLocally = true;
+        }
+      } catch {}
+    }
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), 2500);
     try {
-      if (!updateFromPlayerLink) {
+      if (!updateAvailableLocally) {
         const endpoint = binId
           ? `https://api.jsonbin.io/v3/b/${encodeURIComponent(binId)}/latest`
           : "/api/updates";

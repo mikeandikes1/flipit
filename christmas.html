@@ -1127,7 +1127,7 @@ async function showReleaseUpdate(){
   const requestTimeout=setTimeout(()=>controller.abort(),2500);
   try{
     const params=new URLSearchParams(window.location.search);
-    let updateFromPlayerLink=false;
+    let updateAvailableLocally=false;
     try{
       const sharedUpdate=JSON.parse(params.get("announcement")||"null");
       if(sharedUpdate&&typeof sharedUpdate.id==="string"
@@ -1135,12 +1135,25 @@ async function showReleaseUpdate(){
         &&typeof sharedUpdate.message==="string"&&sharedUpdate.message.length<=2000){
         latestUpdate=sharedUpdate;
         publishedUpdates=[sharedUpdate];
-        updateFromPlayerLink=true;
+        updateAvailableLocally=true;
       }
     }catch{}
     updatesBin=params.get("updatesBin")
       ||(window.location.hostname.endsWith(".github.io")?"6b11975f9ae09061bb952f6a":"");
-    if(!updateFromPlayerLink){
+    if(!updateAvailableLocally){
+      try{
+        const cached=JSON.parse(localStorage.getItem("flipit_published_updates_v1")||"null");
+        const cachedUpdate=cached?.binId===updatesBin&&Array.isArray(cached.updates)?cached.updates[0]:null;
+        if(cachedUpdate&&typeof cachedUpdate.id==="string"
+          &&typeof cachedUpdate.title==="string"&&cachedUpdate.title.length<=100
+          &&typeof cachedUpdate.message==="string"&&cachedUpdate.message.length<=2000){
+          latestUpdate=cachedUpdate;
+          publishedUpdates=cached.updates;
+          updateAvailableLocally=true;
+        }
+      }catch{}
+    }
+    if(!updateAvailableLocally){
       const updatesUrl=updatesBin
         ? `https://api.jsonbin.io/v3/b/${encodeURIComponent(updatesBin)}/latest`
         : "/api/updates";

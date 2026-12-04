@@ -295,6 +295,7 @@ function renderChristmasMode(state) {
   if (jsonBinConnection) {
     try {
       localStorage.setItem("flipit_christmas_mode", String(enabled));
+      localStorage.setItem("flipit_christmas_bin_id", jsonBinConnection.binId);
     } catch {}
     updatePlayerGameLink(jsonBinConnection.binId, enabled);
   }
@@ -330,6 +331,14 @@ async function refreshChristmasMode(force = false) {
 function renderUpdates(state) {
   updatesConfigured = state.configured;
   latestStaticUpdate = state.updates[0] || null;
+  if (jsonBinConnection) {
+    try {
+      localStorage.setItem("flipit_published_updates_v1", JSON.stringify({
+        binId: jsonBinConnection.binId,
+        updates: state.updates.slice(0, 10)
+      }));
+    } catch {}
+  }
   publishUpdateButton.disabled = !updatesConfigured || updateSubmissionPending;
   updatesList.replaceChildren();
   if (!updatesConfigured) {
