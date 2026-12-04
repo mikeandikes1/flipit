@@ -1250,56 +1250,101 @@ newGame();
   const banner = document.createElement("aside");
   banner.className = "holiday-banner";
   banner.setAttribute("role", "status");
-  banner.textContent = "🎄 FlipIt Holiday Mode is on · Let it snow! 🎁";
   banner.hidden = true;
   document.body.prepend(banner);
 
   const style = document.createElement("style");
   style.textContent = `
-    .holiday-banner { position: relative; z-index: 21; padding: 10px 16px; background: linear-gradient(90deg, #176b3a, #a92f40, #176b3a); color: #fff; font: 800 13px/1.3 system-ui, sans-serif; text-align: center; letter-spacing: .03em; }
-    html[data-christmas-mode="on"] body::after { position: fixed; z-index: 20; inset: -100px 0 0; pointer-events: none; content: ""; opacity: .46; background-image: radial-gradient(circle, #fff 1.4px, transparent 2px), radial-gradient(circle, #e6f4ff 1px, transparent 2px); background-size: 78px 78px, 113px 113px; animation: flipit-snowfall 12s linear infinite; }
+    .holiday-banner { position: relative; z-index: 21; padding: 10px 16px; color: #fff; font: 800 13px/1.3 system-ui, sans-serif; text-align: center; letter-spacing: .03em; }
+    html[data-seasonal-mode="christmas"] .holiday-banner { background: linear-gradient(90deg, #176b3a, #a92f40, #176b3a); }
+    html[data-seasonal-mode="newyear"] .holiday-banner { background: linear-gradient(90deg, #172b68, #9b42b6, #bd8c29); }
+    html[data-seasonal-mode="valentines"] .holiday-banner { background: linear-gradient(90deg, #a32358, #e34f78, #a32358); }
+    html[data-seasonal-mode="stpatricks"] .holiday-banner { background: linear-gradient(90deg, #075e35, #20a85c, #075e35); }
+    html[data-seasonal-mode="easter"] .holiday-banner { background: linear-gradient(90deg, #7d4ca5, #e995b5, #76a95c); }
+    html[data-seasonal-mode="thanksgiving"] .holiday-banner { background: linear-gradient(90deg, #7c351c, #c17a27, #7c351c); }
+    html[data-seasonal-mode="halloween"] .holiday-banner { background: linear-gradient(90deg, #461270, #e86c16, #461270); }
+    html[data-seasonal-mode="summer"] .holiday-banner { background: linear-gradient(90deg, #0879a8, #e0a92d, #0879a8); }
+    html[data-seasonal-mode="backtoschool"] .holiday-banner { background: linear-gradient(90deg, #234a8e, #b63333, #e0a92d); }
+    html[data-seasonal-mode="valentines"] body { background-color: #24121c; }
+    html[data-seasonal-mode="stpatricks"] body { background-color: #10251a; }
+    html[data-seasonal-mode="easter"] body { background-color: #211a2b; }
+    html[data-seasonal-mode="thanksgiving"] body { background-color: #28190f; }
+    html[data-seasonal-mode="halloween"] body { background-color: #1c1225; }
+    html[data-seasonal-mode="summer"] body { background-color: #10222b; }
+    html[data-seasonal-mode="backtoschool"] body { background-color: #171d2d; }
+    html[data-seasonal-mode="christmas"] body::after { position: fixed; z-index: 20; inset: -100px 0 0; pointer-events: none; content: ""; opacity: .46; background-image: radial-gradient(circle, #fff 1.4px, transparent 2px), radial-gradient(circle, #e6f4ff 1px, transparent 2px); background-size: 78px 78px, 113px 113px; animation: flipit-snowfall 12s linear infinite; }
     @keyframes flipit-snowfall { to { background-position: 0 300px, 40px 360px; } }
-    @media (prefers-reduced-motion: reduce) { html[data-christmas-mode="on"] body::after { animation: none; } }
+    @media (prefers-reduced-motion: reduce) { html[data-seasonal-mode="christmas"] body::after { animation: none; } }
   `;
   document.head.append(style);
 
+  const seasonLabels = {
+    christmas: "🎄 FlipIt Christmas mode is on · Let it snow! 🎁",
+    newyear: "🎆 FlipIt New Year mode is on · Let’s celebrate!",
+    valentines: "💝 FlipIt Valentine’s mode is on · Share the love!",
+    stpatricks: "🍀 FlipIt St. Patrick’s mode is on · Good luck!",
+    easter: "🐣 FlipIt Easter mode is on · Happy spring!",
+    thanksgiving: "🦃 FlipIt Thanksgiving mode is on · Grateful for every guess!",
+    halloween: "🎃 FlipIt Halloween mode is on · Happy haunting!",
+    summer: "☀️ FlipIt Summer mode is on · Enjoy the sunshine!",
+    backtoschool: "📚 FlipIt Back to School mode is on · Ready, set, learn!"
+  };
+  const validModes = new Set(["off", ...Object.keys(seasonLabels)]);
+
+  function modeFromRecord(record) {
+    if (record && "seasonalMode" in record
+      && (typeof record.seasonalMode !== "string" || !validModes.has(record.seasonalMode))) {
+      throw new Error("The seasonal mode setting is invalid.");
+    }
+    if (record && "christmasMode" in record && typeof record.christmasMode !== "boolean") {
+      throw new Error("The Christmas mode setting is invalid.");
+    }
+    if (record && "newYearMode" in record && typeof record.newYearMode !== "boolean") {
+      throw new Error("The New Year mode setting is invalid.");
+    }
+    if (typeof record?.seasonalMode === "string") return record.seasonalMode;
+    if (record?.newYearMode === true) return "newyear";
+    if (record?.christmasMode === true) return "christmas";
+    return "off";
+  }
+
+  function applySeasonalMode(mode) {
+    document.documentElement.dataset.seasonalMode = mode;
+    document.documentElement.dataset.christmasMode = mode === "christmas" ? "on" : "off";
+    banner.textContent = seasonLabels[mode] || "";
+    banner.hidden = mode === "off";
+  }
+
   async function syncHolidayMode() {
     const params = new URLSearchParams(window.location.search);
-    let savedMode = null;
-    try {
-      savedMode = localStorage.getItem("flipit_christmas_mode");
-    } catch {}
-    if (savedMode === "true" || (savedMode !== "false" && params.get("christmas") === "1")) {
-      const gameUrl = new URL("./christmas.html", window.location.href);
-      for (const [key, value] of params) {
-        if (key !== "christmas" && key !== "christmasBin") gameUrl.searchParams.set(key, value);
-      }
-      if (!gameUrl.searchParams.has("updatesBin")) {
-        try {
-          const savedBinId = localStorage.getItem("flipit_christmas_bin_id");
-          if (savedBinId) gameUrl.searchParams.set("updatesBin", savedBinId);
-        } catch {}
-      }
-      window.location.replace(gameUrl.toString());
-      return true;
-    }
-    if (savedMode === "false") return false;
+    const requestedMode = params.get("seasonalMode");
     const binId = params.get("christmasBin") || params.get("updatesBin") || (isGitHubPages ? publicUpdatesBinId : "");
     try {
-      const endpoint = binId
-        ? `https://api.jsonbin.io/v3/b/${encodeURIComponent(binId)}/latest`
-        : "/api/christmas-mode";
-      const response = await fetch(endpoint, { cache: "no-store" });
-      if (!response.ok) throw new Error(`server returned ${response.status}`);
-      const result = await response.json();
-      const enabled = binId ? result.record?.christmasMode === true : result.enabled === true;
-      document.documentElement.dataset.christmasMode = enabled ? "on" : "off";
-      banner.hidden = !enabled;
-      if (enabled) {
-        const gameUrl = new URL("./christmas.html", window.location.href);
+      let mode;
+      if (requestedMode && validModes.has(requestedMode)) {
+        mode = requestedMode;
+      } else if (params.get("christmas") === "1") {
+        mode = "christmas";
+      } else if (params.get("newyear") === "1") {
+        mode = "newyear";
+      } else {
+        const endpoint = binId
+          ? `https://api.jsonbin.io/v3/b/${encodeURIComponent(binId)}/latest`
+          : "/api/seasonal-mode";
+        const response = await fetch(endpoint, { cache: "no-store" });
+        if (!response.ok) throw new Error(`server returned ${response.status}`);
+        const result = await response.json();
+        mode = binId ? modeFromRecord(result.record) : result.mode;
+        if (!validModes.has(mode)) throw new Error("The seasonal mode setting is invalid.");
+      }
+      applySeasonalMode(mode);
+      const targetPage = mode === "christmas" ? "christmas.html" : mode === "newyear" ? "newyear.html" : null;
+      if (targetPage && !window.location.pathname.endsWith(`/${targetPage}`)) {
+        const gameUrl = new URL(`./${targetPage}`, window.location.href);
         for (const [key, value] of params) {
-          if (key !== "christmasBin" && key !== "christmas") gameUrl.searchParams.set(key, value);
+          if (key !== "christmas" && key !== "newyear") gameUrl.searchParams.set(key, value);
         }
+        gameUrl.searchParams.set("seasonalMode", mode);
         if (binId && !gameUrl.searchParams.has("updatesBin")) {
           gameUrl.searchParams.set("updatesBin", binId);
         }
@@ -1308,7 +1353,7 @@ newGame();
       }
       return false;
     } catch (error) {
-      console.warn("Could not sync Christmas mode:", error);
+      console.warn("Could not sync seasonal mode:", error);
       return false;
     }
   }
