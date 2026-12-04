@@ -99,6 +99,10 @@ th { color: #667087; font-size: 11px; text-transform: uppercase; letter-spacing:
 .christmas-toggle:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 7px 0 #1d603a; }
 .christmas-toggle[aria-pressed="true"] { border-color: #ae3b49; background: #ae3b49; box-shadow: 0 5px 0 #7f2c37; }
 .christmas-toggle[aria-pressed="true"]:hover:not(:disabled) { box-shadow: 0 7px 0 #7f2c37; }
+.newyear-toggle { border-color: #315da8; background: #315da8; box-shadow: 0 5px 0 #24477f; }
+.newyear-toggle:hover:not(:disabled) { box-shadow: 0 7px 0 #24477f; }
+.newyear-toggle[aria-pressed="true"] { border-color: #d79a2b; background: #d79a2b; box-shadow: 0 5px 0 #a97820; }
+.newyear-toggle[aria-pressed="true"]:hover:not(:disabled) { box-shadow: 0 7px 0 #a97820; }
 .rooms-panel { border-color: #e9e4dc; }
 .rooms-panel h2 { color: #293d32; }
 .room-code { color: #a63d4a; }

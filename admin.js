@@ -13,6 +13,10 @@ const emptyRooms = document.getElementById("emptyRooms");
 const refreshButton = document.getElementById("refreshButton");
 const clearFinishedButton = document.getElementById("clearFinishedButton");
 const christmasToggle = document.getElementById("christmasToggle");
+const newYearToggle = document.getElementById("newYearToggle");
+const newYearBinStatus = document.getElementById("newYearBinStatus");
+const newYearModeBadge = document.getElementById("newYearModeBadge");
+const newYearSyncedAt = document.getElementById("newYearSyncedAt");
 const binStatus = document.getElementById("binStatus");
 const modeBadge = document.getElementById("modeBadge");
 const syncedAt = document.getElementById("syncedAt");
@@ -30,6 +34,8 @@ const playerGameLink = document.getElementById("playerGameLink");
 let refreshTimer;
 let christmasState;
 let christmasTogglePending = false;
+let newYearState;
+let newYearTogglePending = false;
 let updatesConfigured = false;
 let updateSubmissionPending = false;
 let latestStaticUpdate = null;
@@ -161,8 +167,29 @@ async function requestStaticJsonBin(path, options) {
   if (path === "/api/admin/christmas-mode" && options.method === "POST") {
     const { enabled } = JSON.parse(options.body || "{}");
     if (typeof enabled !== "boolean") throw new Error("Christmas mode must be true or false.");
-    const record = await mutateStaticJsonBin(current => ({ ...current, christmasMode: enabled }));
+    const record = await mutateStaticJsonBin(current => ({
+      ...current,
+      christmasMode: enabled,
+      ...(enabled ? { newYearMode: false } : {})
+    }));
     return { configured: true, enabled: record.christmasMode, syncedAt: new Date().toISOString() };
+  }
+  if (path === "/api/admin/newyear-mode" && (!options.method || options.method === "GET")) {
+    const record = await fetchJsonBinRecord();
+    if ("newYearMode" in record && typeof record.newYearMode !== "boolean") {
+      throw new Error("The JSONBin newYearMode value must be true or false.");
+    }
+    return { configured: true, enabled: record.newYearMode === true, syncedAt: new Date().toISOString() };
+  }
+  if (path === "/api/admin/newyear-mode" && options.method === "POST") {
+    const { enabled } = JSON.parse(options.body || "{}");
+    if (typeof enabled !== "boolean") throw new Error("New Year mode must be true or false.");
+    const record = await mutateStaticJsonBin(current => ({
+      ...current,
+      newYearMode: enabled,
+      ...(enabled ? { christmasMode: false } : {})
+    }));
+    return { configured: true, enabled: record.newYearMode, syncedAt: new Date().toISOString() };
   }
   if (path.startsWith("/api/admin/updates") && (!options.method || options.method === "GET")) {
     return staticUpdateState(await fetchJsonBinRecord());
@@ -297,16 +324,42 @@ function renderChristmasMode(state) {
       localStorage.setItem("flipit_christmas_mode", String(enabled));
       localStorage.setItem("flipit_christmas_bin_id", jsonBinConnection.binId);
     } catch {}
-    updatePlayerGameLink(jsonBinConnection.binId, enabled);
+    updatePlayerGameLink(jsonBinConnection.binId, enabled, latestStaticUpdate, newYearState?.enabled === true);
   }
 }
 
-function updatePlayerGameLink(binId, enabled, update = latestStaticUpdate) {
+function renderNewYearMode(state) {
+  newYearState = state;
+  const enabled = state.enabled;
+  newYearModeBadge.dataset.enabled = String(enabled);
+  newYearModeBadge.textContent = enabled ? "🎆 NEW YEAR ON" : "🌙 OFF DUTY";
+  newYearToggle.textContent = enabled ? "Turn off New Year" : "Turn on New Year";
+  newYearToggle.setAttribute("aria-pressed", String(enabled));
+  newYearToggle.disabled = !state.configured || newYearTogglePending;
+  newYearBinStatus.textContent = state.configured
+    ? "✅ JSONBin connected · your New Year setting is in sync."
+    : "🔧 Not connected yet. Set JSONBIN_BIN_ID and JSONBIN_API_KEY on the server.";
+  newYearBinStatus.classList.toggle("error", !state.configured);
+  newYearSyncedAt.textContent = state.syncedAt
+    ? `Last checked ${new Date(state.syncedAt).toLocaleString()}`
+    : "Connect JSONBin to save and sync this setting.";
+  if (jsonBinConnection) {
+    try {
+      localStorage.setItem("flipit_newyear_mode", String(enabled));
+      localStorage.setItem("flipit_newyear_bin_id", jsonBinConnection.binId);
+    } catch {}
+    updatePlayerGameLink(jsonBinConnection.binId, christmasState?.enabled === true, latestStaticUpdate, enabled);
+  }
+}
+
+function updatePlayerGameLink(binId, enabled, update = latestStaticUpdate, newYearEnabled = false) {
   const playerUrl = new URL("./index.html", window.location.href);
   playerUrl.searchParams.set("christmasBin", binId);
   playerUrl.searchParams.set("updatesBin", binId);
   if (enabled) playerUrl.searchParams.set("christmas", "1");
   else playerUrl.searchParams.delete("christmas");
+  if (newYearEnabled) playerUrl.searchParams.set("newyear", "1");
+  else playerUrl.searchParams.delete("newyear");
   if (update) playerUrl.searchParams.set("announcement", JSON.stringify(update));
   else playerUrl.searchParams.delete("announcement");
   playerGameLink.href = playerUrl.toString();
@@ -325,6 +378,21 @@ async function refreshChristmasMode(force = false) {
     binStatus.textContent = `⚠️ JSONBin could not be reached: ${error.message}`;
     binStatus.classList.add("error");
     christmasToggle.disabled = true;
+  }
+}
+
+async function refreshNewYearMode(force = false) {
+  try {
+    const state = await request(`/api/admin/newyear-mode${force ? "?refresh=1" : ""}`);
+    renderNewYearMode(state);
+  } catch (error) {
+    if (error.status === 401) {
+      showLogin("Your admin session expired. Please sign in again.");
+      return;
+    }
+    newYearBinStatus.textContent = `⚠️ JSONBin could not be reached: ${error.message}`;
+    newYearBinStatus.classList.add("error");
+    newYearToggle.disabled = true;
   }
 }
 
@@ -372,7 +440,12 @@ function renderUpdates(state) {
     card.append(heading, message);
     updatesList.appendChild(card);
   }
-  if (jsonBinConnection) updatePlayerGameLink(jsonBinConnection.binId, christmasState?.enabled === true, latestStaticUpdate);
+  if (jsonBinConnection) updatePlayerGameLink(
+    jsonBinConnection.binId,
+    christmasState?.enabled === true,
+    latestStaticUpdate,
+    newYearState?.enabled === true
+  );
 }
 
 async function refreshUpdates(force = false) {
@@ -405,8 +478,12 @@ async function refreshDashboard(force = true) {
       if ("christmasMode" in record && typeof record.christmasMode !== "boolean") {
         throw new Error("The JSONBin christmasMode value must be true or false.");
       }
-      updatePlayerGameLink(jsonBinConnection.binId, record.christmasMode === true);
+      if ("newYearMode" in record && typeof record.newYearMode !== "boolean") {
+        throw new Error("The JSONBin newYearMode value must be true or false.");
+      }
+      updatePlayerGameLink(jsonBinConnection.binId, record.christmasMode === true, latestStaticUpdate, record.newYearMode === true);
       renderChristmasMode({ configured: true, enabled: record.christmasMode === true, syncedAt: new Date().toISOString() });
+      renderNewYearMode({ configured: true, enabled: record.newYearMode === true, syncedAt: new Date().toISOString() });
       renderUpdates(staticUpdateState(record));
       dashboardStatus.textContent = `Connected to JSONBin · Updated ${new Date().toLocaleTimeString()}.`;
     } catch (error) {
@@ -426,6 +503,7 @@ async function refreshDashboard(force = true) {
     renderStats(stats);
     renderRooms(stats.recentRooms);
     await refreshChristmasMode(force);
+    await refreshNewYearMode(force);
     await refreshUpdates(force);
     dashboardStatus.textContent = `Updated ${new Date().toLocaleTimeString()}. The workshop is humming!`;
   } catch (error) {
@@ -487,7 +565,7 @@ staticLoginForm.addEventListener("submit", async event => {
   try {
     const record = await fetchJsonBinRecord();
     staticUpdateState(record);
-    updatePlayerGameLink(binId, record.christmasMode === true);
+    updatePlayerGameLink(binId, record.christmasMode === true, latestStaticUpdate, record.newYearMode === true);
     document.getElementById("binKey").value = "";
     showDashboard();
     await refreshDashboard(true);
@@ -579,7 +657,12 @@ updateForm.addEventListener("submit", async event => {
     updateForm.reset();
     renderUpdates(result);
     if (jsonBinConnection) {
-      updatePlayerGameLink(jsonBinConnection.binId, christmasState?.enabled === true, result.updates[0] || null);
+      updatePlayerGameLink(
+        jsonBinConnection.binId,
+        christmasState?.enabled === true,
+        result.updates[0] || null,
+        newYearState?.enabled === true
+      );
     }
     updatesStatus.textContent = "🎉 Published! Players will see it when they visit the Christmas game.";
   } catch (error) {
