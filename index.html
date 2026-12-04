@@ -1245,7 +1245,7 @@ newGame();
 </script>
 <script>
 (() => {
-  const publicUpdatesBinId = "6b11975f9ae09061bb952f6a";
+  const publicUpdatesBinId = "6b12ea979ae09061bb97d739";
   const isGitHubPages = window.location.hostname.endsWith(".github.io");
   const banner = document.createElement("aside");
   banner.className = "holiday-banner";
@@ -1265,28 +1265,6 @@ newGame();
 
   async function syncHolidayMode() {
     const params = new URLSearchParams(window.location.search);
-    const now = new Date();
-    const month = now.getMonth();
-    const day = now.getDate();
-    const seasonalPage = month === 11 && day <= 25
-      ? "christmas.html"
-      : (month === 11 && day >= 26) || (month === 0 && day === 1)
-        ? "newyear.html"
-        : "";
-    if (seasonalPage) {
-      const seasonalUrl = new URL(`./${seasonalPage}`, window.location.href);
-      for (const [key, value] of params) {
-        if (key !== "christmas" && key !== "christmasBin") seasonalUrl.searchParams.set(key, value);
-      }
-      if (seasonalPage === "christmas.html" && !seasonalUrl.searchParams.has("updatesBin")) {
-        try {
-          const savedBinId = localStorage.getItem("flipit_christmas_bin_id");
-          if (savedBinId) seasonalUrl.searchParams.set("updatesBin", savedBinId);
-        } catch {}
-      }
-      window.location.replace(seasonalUrl.toString());
-      return true;
-    }
     let savedMode = null;
     try {
       savedMode = localStorage.getItem("flipit_christmas_mode");

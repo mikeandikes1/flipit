@@ -1139,7 +1139,7 @@ async function showReleaseUpdate(){
       }
     }catch{}
     updatesBin=params.get("updatesBin")
-      ||(window.location.hostname.endsWith(".github.io")?"6b11975f9ae09061bb952f6a":"");
+      ||(window.location.hostname.endsWith(".github.io")?"6b12ea979ae09061bb97d739":"");
     if(!updateAvailableLocally){
       try{
         const cached=JSON.parse(localStorage.getItem("flipit_published_updates_v1")||"null");
