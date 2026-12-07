@@ -12,13 +12,11 @@ const roomsTableBody = document.getElementById("roomsTableBody");
 const emptyRooms = document.getElementById("emptyRooms");
 const refreshButton = document.getElementById("refreshButton");
 const clearFinishedButton = document.getElementById("clearFinishedButton");
-const christmasToggle = document.getElementById("christmasToggle");
-const newYearToggle = document.getElementById("newYearToggle");
+const seasonalButtons = [...document.querySelectorAll("[data-seasonal-mode]")];
+const seasonalModes = new Set(["off", "christmas", "newyear", "valentines", "stpatricks", "easter", "thanksgiving", "halloween", "summer", "backtoschool"]);
 const newYearBinStatus = document.getElementById("newYearBinStatus");
-const newYearModeBadge = document.getElementById("newYearModeBadge");
 const newYearSyncedAt = document.getElementById("newYearSyncedAt");
 const binStatus = document.getElementById("binStatus");
-const modeBadge = document.getElementById("modeBadge");
 const syncedAt = document.getElementById("syncedAt");
 const updateForm = document.getElementById("updateForm");
 const updatesStatus = document.getElementById("updatesStatus");
@@ -32,10 +30,9 @@ const roomsPanel = document.getElementById("roomsPanel");
 const staticModeNotice = document.getElementById("staticModeNotice");
 const playerGameLink = document.getElementById("playerGameLink");
 let refreshTimer;
-let christmasState;
-let christmasTogglePending = false;
-let newYearState;
-let newYearTogglePending = false;
+let currentSeasonalMode = "off";
+let seasonalModeConfigured = false;
+let seasonalModePending = false;
 let updatesConfigured = false;
 let updateSubmissionPending = false;
 let latestStaticUpdate = null;
@@ -48,7 +45,7 @@ if (isGitHubPages) {
   staticLoginForm.hidden = false;
   document.getElementById("loginTitle").textContent = "Connect the workshop";
   document.getElementById("loginDescription").textContent =
-    "GitHub Pages is static, so connect your JSONBin directly to manage Christmas mode and player updates.";
+    "GitHub Pages is static, so connect your JSONBin directly to manage seasonal modes and player updates.";
 } else {
   staticConnectLink.hidden = false;
 }
@@ -125,13 +122,30 @@ function staticUpdateState(record) {
   };
 }
 
+function seasonalModeFromRecord(record) {
+  if ("seasonalMode" in record
+    && (typeof record.seasonalMode !== "string" || !seasonalModes.has(record.seasonalMode))) {
+    throw new Error("The JSONBin seasonalMode value is invalid.");
+  }
+  if ("christmasMode" in record && typeof record.christmasMode !== "boolean") {
+    throw new Error("The JSONBin christmasMode value must be true or false.");
+  }
+  if ("newYearMode" in record && typeof record.newYearMode !== "boolean") {
+    throw new Error("The JSONBin newYearMode value must be true or false.");
+  }
+  if (typeof record.seasonalMode === "string") return record.seasonalMode;
+  if (record.newYearMode === true) return "newyear";
+  if (record.christmasMode === true) return "christmas";
+  return "off";
+}
+
 function updatePreview() {
   const title = updateTitleInput.value.trim();
   const message = updateMessageInput.value.trim();
   const version = updateVersionInput.value.trim();
   document.getElementById("updatePreviewTitle").textContent = title || "Your update title goes here";
   document.getElementById("updatePreviewMessage").textContent =
-    message || "Your announcement will appear in a welcome popup when players open the Christmas game link.";
+    message || "Your announcement will appear in a welcome popup when players open the game link.";
   document.getElementById("updatePreviewVersion").textContent = version ? `Version ${version}` : "No version added";
   document.getElementById("titleCount").textContent = `${updateTitleInput.value.length} / 100`;
   document.getElementById("messageCount").textContent = `${updateMessageInput.value.length} / 2000`;
@@ -157,39 +171,53 @@ async function mutateStaticJsonBin(mutate) {
 }
 
 async function requestStaticJsonBin(path, options) {
+  if (path === "/api/admin/seasonal-mode" && (!options.method || options.method === "GET")) {
+    return {
+      configured: true,
+      mode: seasonalModeFromRecord(await fetchJsonBinRecord()),
+      syncedAt: new Date().toISOString()
+    };
+  }
+  if (path === "/api/admin/seasonal-mode" && options.method === "POST") {
+    const { mode } = JSON.parse(options.body || "{}");
+    if (typeof mode !== "string" || !seasonalModes.has(mode)) throw new Error("Choose a valid seasonal mode.");
+    const record = await mutateStaticJsonBin(current => ({
+      ...current,
+      seasonalMode: mode,
+      christmasMode: mode === "christmas",
+      newYearMode: mode === "newyear"
+    }));
+    return { configured: true, mode: seasonalModeFromRecord(record), syncedAt: new Date().toISOString() };
+  }
   if (path === "/api/admin/christmas-mode" && (!options.method || options.method === "GET")) {
     const record = await fetchJsonBinRecord();
-    if ("christmasMode" in record && typeof record.christmasMode !== "boolean") {
-      throw new Error("The JSONBin christmasMode value must be true or false.");
-    }
-    return { configured: true, enabled: record.christmasMode === true, syncedAt: new Date().toISOString() };
+    return { configured: true, enabled: seasonalModeFromRecord(record) === "christmas", syncedAt: new Date().toISOString() };
   }
   if (path === "/api/admin/christmas-mode" && options.method === "POST") {
     const { enabled } = JSON.parse(options.body || "{}");
     if (typeof enabled !== "boolean") throw new Error("Christmas mode must be true or false.");
     const record = await mutateStaticJsonBin(current => ({
       ...current,
+      seasonalMode: enabled ? "christmas" : "off",
       christmasMode: enabled,
-      ...(enabled ? { newYearMode: false } : {})
+      newYearMode: false
     }));
-    return { configured: true, enabled: record.christmasMode, syncedAt: new Date().toISOString() };
+    return { configured: true, enabled: seasonalModeFromRecord(record) === "christmas", syncedAt: new Date().toISOString() };
   }
   if (path === "/api/admin/newyear-mode" && (!options.method || options.method === "GET")) {
     const record = await fetchJsonBinRecord();
-    if ("newYearMode" in record && typeof record.newYearMode !== "boolean") {
-      throw new Error("The JSONBin newYearMode value must be true or false.");
-    }
-    return { configured: true, enabled: record.newYearMode === true, syncedAt: new Date().toISOString() };
+    return { configured: true, enabled: seasonalModeFromRecord(record) === "newyear", syncedAt: new Date().toISOString() };
   }
   if (path === "/api/admin/newyear-mode" && options.method === "POST") {
     const { enabled } = JSON.parse(options.body || "{}");
     if (typeof enabled !== "boolean") throw new Error("New Year mode must be true or false.");
     const record = await mutateStaticJsonBin(current => ({
       ...current,
-      newYearMode: enabled,
-      ...(enabled ? { christmasMode: false } : {})
+      seasonalMode: enabled ? "newyear" : "off",
+      christmasMode: false,
+      newYearMode: enabled
     }));
-    return { configured: true, enabled: record.newYearMode, syncedAt: new Date().toISOString() };
+    return { configured: true, enabled: seasonalModeFromRecord(record) === "newyear", syncedAt: new Date().toISOString() };
   }
   if (path.startsWith("/api/admin/updates") && (!options.method || options.method === "GET")) {
     return staticUpdateState(await fetchJsonBinRecord());
@@ -304,72 +332,52 @@ function renderRooms(rooms) {
   }
 }
 
-function renderChristmasMode(state) {
-  christmasState = state;
-  const enabled = state.enabled;
-  modeBadge.dataset.enabled = String(enabled);
-  modeBadge.textContent = enabled ? "🎄 HOLIDAY MAGIC ON" : "🎁 OFF DUTY";
-  christmasToggle.textContent = enabled ? "Turn off Christmas" : "Turn on Christmas";
-  christmasToggle.setAttribute("aria-pressed", String(enabled));
-  christmasToggle.disabled = !state.configured || christmasTogglePending;
-  binStatus.textContent = state.configured
-    ? "✅ JSONBin connected · your game setting is in sync."
+function renderSeasonalMode(state) {
+  currentSeasonalMode = state.mode;
+  seasonalModeConfigured = state.configured;
+  for (const button of seasonalButtons) {
+    const mode = button.dataset.seasonalMode;
+    const label = button.dataset.label;
+    const enabled = mode === currentSeasonalMode;
+    button.setAttribute("aria-pressed", String(enabled));
+    button.textContent = `${enabled ? "Turn off" : "Turn on"} ${label}`;
+    button.disabled = !seasonalModeConfigured || seasonalModePending;
+    const badge = document.querySelector(`[data-seasonal-badge="${mode}"]`);
+    if (badge) {
+      badge.dataset.enabled = String(enabled);
+      if (mode === "christmas") badge.textContent = enabled ? "🎄 HOLIDAY MAGIC ON" : "🎁 OFF DUTY";
+      else if (mode === "newyear") badge.textContent = enabled ? "🎆 NEW YEAR ON" : "🌙 OFF DUTY";
+      else badge.textContent = enabled ? `${badge.textContent.split(" ")[0]} EVENT ON` : `${badge.textContent.split(" ")[0]} OFF DUTY`;
+    }
+  }
+  const status = state.configured
+    ? `✅ Seasonal setting synced${state.syncedAt ? ` · Last checked ${new Date(state.syncedAt).toLocaleString()}` : ""}.`
     : "🔧 Not connected yet. Set JSONBIN_BIN_ID and JSONBIN_API_KEY on the server.";
+  binStatus.textContent = status;
+  newYearBinStatus.textContent = status;
   binStatus.classList.toggle("error", !state.configured);
-  syncedAt.textContent = state.syncedAt
-    ? `Last checked ${new Date(state.syncedAt).toLocaleString()}`
-    : "Connect JSONBin to save and sync this setting.";
-  if (jsonBinConnection) {
-    try {
-      localStorage.setItem("flipit_christmas_mode", String(enabled));
-      localStorage.setItem("flipit_christmas_bin_id", jsonBinConnection.binId);
-    } catch {}
-    updatePlayerGameLink(jsonBinConnection.binId, enabled, latestStaticUpdate, newYearState?.enabled === true);
-  }
-}
-
-function renderNewYearMode(state) {
-  newYearState = state;
-  const enabled = state.enabled;
-  newYearModeBadge.dataset.enabled = String(enabled);
-  newYearModeBadge.textContent = enabled ? "🎆 NEW YEAR ON" : "🌙 OFF DUTY";
-  newYearToggle.textContent = enabled ? "Turn off New Year" : "Turn on New Year";
-  newYearToggle.setAttribute("aria-pressed", String(enabled));
-  newYearToggle.disabled = !state.configured || newYearTogglePending;
-  newYearBinStatus.textContent = state.configured
-    ? "✅ JSONBin connected · your New Year setting is in sync."
-    : "🔧 Not connected yet. Set JSONBIN_BIN_ID and JSONBIN_API_KEY on the server.";
   newYearBinStatus.classList.toggle("error", !state.configured);
-  newYearSyncedAt.textContent = state.syncedAt
-    ? `Last checked ${new Date(state.syncedAt).toLocaleString()}`
-    : "Connect JSONBin to save and sync this setting.";
-  if (jsonBinConnection) {
-    try {
-      localStorage.setItem("flipit_newyear_mode", String(enabled));
-      localStorage.setItem("flipit_newyear_bin_id", jsonBinConnection.binId);
-    } catch {}
-    updatePlayerGameLink(jsonBinConnection.binId, christmasState?.enabled === true, latestStaticUpdate, enabled);
-  }
+  syncedAt.textContent = state.syncedAt ? `Last checked ${new Date(state.syncedAt).toLocaleString()}` : "Connect JSONBin to save and sync this setting.";
+  newYearSyncedAt.textContent = syncedAt.textContent;
+  if (jsonBinConnection) updatePlayerGameLink(jsonBinConnection.binId, currentSeasonalMode, latestStaticUpdate);
 }
 
-function updatePlayerGameLink(binId, enabled, update = latestStaticUpdate, newYearEnabled = false) {
+function updatePlayerGameLink(binId, mode, update = latestStaticUpdate) {
   const playerUrl = new URL("./index.html", window.location.href);
   playerUrl.searchParams.set("christmasBin", binId);
   playerUrl.searchParams.set("updatesBin", binId);
-  if (enabled) playerUrl.searchParams.set("christmas", "1");
-  else playerUrl.searchParams.delete("christmas");
-  if (newYearEnabled) playerUrl.searchParams.set("newyear", "1");
-  else playerUrl.searchParams.delete("newyear");
+  if (mode !== "off") playerUrl.searchParams.set("seasonalMode", mode);
+  else playerUrl.searchParams.delete("seasonalMode");
   if (update) playerUrl.searchParams.set("announcement", JSON.stringify(update));
   else playerUrl.searchParams.delete("announcement");
   playerGameLink.href = playerUrl.toString();
   playerGameLink.hidden = false;
 }
 
-async function refreshChristmasMode(force = false) {
+async function refreshSeasonalMode(force = false) {
   try {
-    const state = await request(`/api/admin/christmas-mode${force ? "?refresh=1" : ""}`);
-    renderChristmasMode(state);
+    const state = await request(`/api/admin/seasonal-mode${force ? "?refresh=1" : ""}`);
+    renderSeasonalMode(state);
   } catch (error) {
     if (error.status === 401) {
       showLogin("Your admin session expired. Please sign in again.");
@@ -377,22 +385,9 @@ async function refreshChristmasMode(force = false) {
     }
     binStatus.textContent = `⚠️ JSONBin could not be reached: ${error.message}`;
     binStatus.classList.add("error");
-    christmasToggle.disabled = true;
-  }
-}
-
-async function refreshNewYearMode(force = false) {
-  try {
-    const state = await request(`/api/admin/newyear-mode${force ? "?refresh=1" : ""}`);
-    renderNewYearMode(state);
-  } catch (error) {
-    if (error.status === 401) {
-      showLogin("Your admin session expired. Please sign in again.");
-      return;
-    }
     newYearBinStatus.textContent = `⚠️ JSONBin could not be reached: ${error.message}`;
     newYearBinStatus.classList.add("error");
-    newYearToggle.disabled = true;
+    seasonalButtons.forEach(button => { button.disabled = true; });
   }
 }
 
@@ -440,12 +435,7 @@ function renderUpdates(state) {
     card.append(heading, message);
     updatesList.appendChild(card);
   }
-  if (jsonBinConnection) updatePlayerGameLink(
-    jsonBinConnection.binId,
-    christmasState?.enabled === true,
-    latestStaticUpdate,
-    newYearState?.enabled === true
-  );
+  if (jsonBinConnection) updatePlayerGameLink(jsonBinConnection.binId, currentSeasonalMode, latestStaticUpdate);
 }
 
 async function refreshUpdates(force = false) {
@@ -470,20 +460,12 @@ async function refreshDashboard(force = true) {
     statsPanel.hidden = true;
     roomsPanel.hidden = true;
     staticModeNotice.hidden = false;
-    document.getElementById("dashboardDescription").textContent = "Manage holiday settings and announcements for the GitHub Pages game.";
+    document.getElementById("dashboardDescription").textContent = "Manage seasonal settings and announcements for the GitHub Pages game.";
     document.getElementById("securityNote").textContent =
       "The JSONBin Master Key is held in this tab’s memory only and cleared when you sign out or close the tab.";
     try {
       const record = await fetchJsonBinRecord();
-      if ("christmasMode" in record && typeof record.christmasMode !== "boolean") {
-        throw new Error("The JSONBin christmasMode value must be true or false.");
-      }
-      if ("newYearMode" in record && typeof record.newYearMode !== "boolean") {
-        throw new Error("The JSONBin newYearMode value must be true or false.");
-      }
-      updatePlayerGameLink(jsonBinConnection.binId, record.christmasMode === true, latestStaticUpdate, record.newYearMode === true);
-      renderChristmasMode({ configured: true, enabled: record.christmasMode === true, syncedAt: new Date().toISOString() });
-      renderNewYearMode({ configured: true, enabled: record.newYearMode === true, syncedAt: new Date().toISOString() });
+      renderSeasonalMode({ configured: true, mode: seasonalModeFromRecord(record), syncedAt: new Date().toISOString() });
       renderUpdates(staticUpdateState(record));
       dashboardStatus.textContent = `Connected to JSONBin · Updated ${new Date().toLocaleTimeString()}.`;
     } catch (error) {
@@ -502,8 +484,7 @@ async function refreshDashboard(force = true) {
     const stats = await request("/api/admin/stats");
     renderStats(stats);
     renderRooms(stats.recentRooms);
-    await refreshChristmasMode(force);
-    await refreshNewYearMode(force);
+    await refreshSeasonalMode(force);
     await refreshUpdates(force);
     dashboardStatus.textContent = `Updated ${new Date().toLocaleTimeString()}. The workshop is humming!`;
   } catch (error) {
@@ -565,7 +546,7 @@ staticLoginForm.addEventListener("submit", async event => {
   try {
     const record = await fetchJsonBinRecord();
     staticUpdateState(record);
-    updatePlayerGameLink(binId, record.christmasMode === true, latestStaticUpdate, record.newYearMode === true);
+    renderSeasonalMode({ configured: true, mode: seasonalModeFromRecord(record), syncedAt: new Date().toISOString() });
     document.getElementById("binKey").value = "";
     showDashboard();
     await refreshDashboard(true);
@@ -598,33 +579,35 @@ document.getElementById("logoutButton").addEventListener("click", async () => {
   }
 });
 
-christmasToggle.addEventListener("click", async () => {
-  if (!christmasState?.configured || christmasTogglePending) return;
-  christmasTogglePending = true;
-  christmasToggle.disabled = true;
-  binStatus.textContent = "🧝 Elves are updating the JSONBin record…";
+seasonalButtons.forEach(button => button.addEventListener("click", async () => {
+  if (!seasonalModeConfigured || seasonalModePending) return;
+  seasonalModePending = true;
+  seasonalButtons.forEach(toggle => { toggle.disabled = true; });
+  binStatus.textContent = "🧝 Updating the seasonal setting…";
   binStatus.classList.remove("error");
   try {
-    const state = await request("/api/admin/christmas-mode", {
+    const mode = button.dataset.seasonalMode === currentSeasonalMode ? "off" : button.dataset.seasonalMode;
+    const state = await request("/api/admin/seasonal-mode", {
       method: "POST",
-      body: JSON.stringify({ enabled: !christmasState.enabled })
+      body: JSON.stringify({ mode })
     });
-    renderChristmasMode(state);
-    dashboardStatus.textContent = state.enabled
-      ? "🎄 Christmas mode is live! Let it snow!"
-      : "Christmas mode switched off. Back to regular word wizardry.";
+    renderSeasonalMode(state);
+    const label = button.dataset.label;
+    dashboardStatus.textContent = state.mode === "off"
+      ? "Seasonal mode switched off."
+      : `${label} mode is on! The game will use the selected seasonal theme.`;
   } catch (error) {
     if (error.status === 401) {
       showLogin("Your admin session expired. Please sign in again.");
       return;
     }
-    binStatus.textContent = `⚠️ Could not update Christmas mode: ${error.message}`;
+    binStatus.textContent = `⚠️ Could not update seasonal mode: ${error.message}`;
     binStatus.classList.add("error");
   } finally {
-    christmasTogglePending = false;
-    christmasToggle.disabled = !christmasState?.configured;
+    seasonalModePending = false;
+    seasonalButtons.forEach(toggle => { toggle.disabled = !seasonalModeConfigured; });
   }
-});
+}));
 
 clearFinishedButton.addEventListener("click", async () => {
   if (!window.confirm("Sweep all finished rooms out of the workshop? This cannot be undone.")) return;
@@ -657,14 +640,9 @@ updateForm.addEventListener("submit", async event => {
     updateForm.reset();
     renderUpdates(result);
     if (jsonBinConnection) {
-      updatePlayerGameLink(
-        jsonBinConnection.binId,
-        christmasState?.enabled === true,
-        result.updates[0] || null,
-        newYearState?.enabled === true
-      );
+      updatePlayerGameLink(jsonBinConnection.binId, currentSeasonalMode, result.updates[0] || null);
     }
-    updatesStatus.textContent = "🎉 Published! Players will see it when they visit the Christmas game.";
+    updatesStatus.textContent = "🎉 Published! Players will see it when they visit the game.";
   } catch (error) {
     if (error.status === 401) {
       showLogin("Your admin session expired. Please sign in again.");

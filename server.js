@@ -11,6 +11,7 @@ const ROOM_TTL_MS = 60 * 60 * 1000;
 const MAX_ROOMS = 500;
 const MAX_LEADERBOARD_PLAYERS = 10_000;
 const MAX_STORED_UPDATES = 50;
+const SEASONAL_MODES = new Set(["off", "christmas", "newyear", "valentines", "stpatricks", "easter", "thanksgiving", "halloween", "summer", "backtoschool"]);
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const JSONBIN_BIN_ID = process.env.JSONBIN_BIN_ID || "";
 const JSONBIN_API_KEY = process.env.JSONBIN_API_KEY || "";
@@ -18,6 +19,7 @@ const JSONBIN_CACHE_TTL_MS = 120_000;
 const PAGE_PATH = path.join(__dirname, "index.html");
 const PAGE = fs.readFileSync(PAGE_PATH);
 const CHRISTMAS_PAGE = fs.readFileSync(path.join(__dirname, "christmas.html"));
+const NEWYEAR_PAGE = fs.readFileSync(path.join(__dirname, "newyear.html"));
 const LEADERBOARD_PATH = path.resolve(process.env.LEADERBOARD_FILE || path.join(__dirname, "flipit-leaderboard.json"));
 const ADMIN_PAGE = fs.readFileSync(path.join(__dirname, "admin.html"));
 const ADMIN_CSS = fs.readFileSync(path.join(__dirname, "admin.css"));
@@ -359,13 +361,36 @@ function christmasModeState(enabled, syncedAt = new Date().toISOString()) {
   return { configured: isJsonBinConfigured(), enabled, syncedAt };
 }
 
-async function readChristmasMode(forceRefresh = false) {
-  if (!isJsonBinConfigured()) return christmasModeState(false, null);
-  const record = await readJsonBinRecord(forceRefresh);
+function seasonalModeFromRecord(record) {
+  if ("seasonalMode" in record
+    && (typeof record.seasonalMode !== "string" || !SEASONAL_MODES.has(record.seasonalMode))) {
+    throw new HttpError(502, "The JSONBin seasonalMode value is invalid.");
+  }
   if ("christmasMode" in record && typeof record.christmasMode !== "boolean") {
     throw new HttpError(502, "The JSONBin christmasMode value must be true or false.");
   }
-  return christmasModeState(record.christmasMode === true);
+  if ("newYearMode" in record && typeof record.newYearMode !== "boolean") {
+    throw new HttpError(502, "The JSONBin newYearMode value must be true or false.");
+  }
+  if (typeof record.seasonalMode === "string") return record.seasonalMode;
+  if (record.newYearMode === true) return "newyear";
+  if (record.christmasMode === true) return "christmas";
+  return "off";
+}
+
+function seasonalModeState(mode, syncedAt = new Date().toISOString()) {
+  return { configured: isJsonBinConfigured(), mode, syncedAt };
+}
+
+async function readSeasonalMode(forceRefresh = false) {
+  if (!isJsonBinConfigured()) return seasonalModeState("off", null);
+  const record = await readJsonBinRecord(forceRefresh);
+  return seasonalModeState(seasonalModeFromRecord(record));
+}
+
+async function readChristmasMode(forceRefresh = false) {
+  const state = await readSeasonalMode(forceRefresh);
+  return christmasModeState(state.mode === "christmas", state.syncedAt);
 }
 
 function readPublishedUpdates(record) {
@@ -408,8 +433,18 @@ async function mutateJsonBinRecord(mutate) {
 }
 
 async function updateChristmasMode(enabled) {
-  const record = await mutateJsonBinRecord(current => ({ ...current, christmasMode: enabled }));
-  return christmasModeState(record.christmasMode);
+  const state = await updateSeasonalMode(enabled ? "christmas" : "off");
+  return christmasModeState(state.mode === "christmas", state.syncedAt);
+}
+
+async function updateSeasonalMode(mode) {
+  const record = await mutateJsonBinRecord(current => ({
+    ...current,
+    seasonalMode: mode,
+    christmasMode: mode === "christmas",
+    newYearMode: mode === "newyear"
+  }));
+  return seasonalModeState(seasonalModeFromRecord(record));
 }
 
 async function publishUpdate(body) {
@@ -492,11 +527,41 @@ async function handleAdminApi(request, response, url) {
     return;
   }
 
+  if (request.method === "GET" && url.pathname === "/api/admin/seasonal-mode") {
+    sendJson(response, 200, await readSeasonalMode(url.searchParams.get("refresh") === "1"));
+    return;
+  }
+
+  if (request.method === "POST" && url.pathname === "/api/admin/seasonal-mode") {
+    if (!isAdminOrigin(request)) throw new HttpError(403, "Admin action origin was rejected.");
+    const body = await readJson(request);
+    if (typeof body.mode !== "string" || !SEASONAL_MODES.has(body.mode)) {
+      throw new HttpError(400, "Choose a valid seasonal mode.");
+    }
+    sendJson(response, 200, await updateSeasonalMode(body.mode));
+    return;
+  }
+
   if (request.method === "POST" && url.pathname === "/api/admin/christmas-mode") {
     if (!isAdminOrigin(request)) throw new HttpError(403, "Admin action origin was rejected.");
     const body = await readJson(request);
     if (typeof body.enabled !== "boolean") throw new HttpError(400, "Christmas mode must be true or false.");
     sendJson(response, 200, await updateChristmasMode(body.enabled));
+    return;
+  }
+
+  if (request.method === "GET" && url.pathname === "/api/admin/newyear-mode") {
+    const state = await readSeasonalMode(url.searchParams.get("refresh") === "1");
+    sendJson(response, 200, { configured: state.configured, enabled: state.mode === "newyear", syncedAt: state.syncedAt });
+    return;
+  }
+
+  if (request.method === "POST" && url.pathname === "/api/admin/newyear-mode") {
+    if (!isAdminOrigin(request)) throw new HttpError(403, "Admin action origin was rejected.");
+    const body = await readJson(request);
+    if (typeof body.enabled !== "boolean") throw new HttpError(400, "New Year mode must be true or false.");
+    const state = await updateSeasonalMode(body.enabled ? "newyear" : "off");
+    sendJson(response, 200, { configured: state.configured, enabled: state.mode === "newyear", syncedAt: state.syncedAt });
     return;
   }
 
@@ -649,6 +714,11 @@ async function handleApi(request, response, url) {
     return;
   }
 
+  if (request.method === "GET" && url.pathname === "/api/seasonal-mode") {
+    sendJson(response, 200, await readSeasonalMode());
+    return;
+  }
+
   if (request.method === "GET" && url.pathname === "/api/leaderboard") {
     sendJson(response, 200, publicLeaderboard());
     return;
@@ -767,6 +837,15 @@ const server = http.createServer(async (request, response) => {
         "Content-Security-Policy": "default-src 'self' 'unsafe-inline' data:; connect-src 'self' https: http:; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'"
       });
       response.end(CHRISTMAS_PAGE);
+      return;
+    }
+    if (request.method === "GET" && url.pathname === "/newyear.html") {
+      response.writeHead(200, {
+        "Content-Type": "text/html; charset=utf-8",
+        "Cache-Control": "no-cache",
+        "Content-Security-Policy": "default-src 'self' 'unsafe-inline' data:; connect-src 'self' https: http:; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'"
+      });
+      response.end(NEWYEAR_PAGE);
       return;
     }
     if (url.pathname.startsWith("/api/")) {

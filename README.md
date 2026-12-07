@@ -29,16 +29,18 @@ ADMIN_PASSWORD="use-a-long-unique-secret-here" node server.js
 
 Open `/admin` on the Node server to view in-memory room, player, round, and guess statistics. The dashboard can close an individual room or remove all finished rooms. Metrics reset when the server restarts, and the dashboard does not display room answers. Admin sign-in is rate-limited and uses an in-memory, 30-minute HttpOnly/SameSite session; access is unavailable until a 12-character `ADMIN_PASSWORD` is configured.
 
-On GitHub Pages, open `/admin` and choose **Connect JSONBin** instead. Enter the bin ID and Master Key when prompted; the key is held in browser memory only and cleared on sign-out or tab close. This static mode can toggle Christmas mode and publish updates, but cannot provide server statistics or room controls. Share the generated player link to carry the current Christmas-mode state and latest announcement without exposing the Master Key. For the plain site URL to follow future toggle changes and fetch announcements automatically, the bin must allow public reads. Never put the Master Key in a player link or public file.
+On GitHub Pages, open `/admin` and choose **Connect JSONBin** instead. Enter the bin ID and Master Key when prompted; the key is held in browser memory only and cleared on sign-out or tab close. This static mode can toggle seasonal modes and publish updates, but cannot provide server statistics or room controls. Share the generated player link to carry the current seasonal mode and latest announcement without exposing the Master Key. For the plain site URL to follow future toggle changes and fetch announcements automatically, the bin must allow public reads. Never put the Master Key in a player link or public file.
 
-To use the holiday switch and player announcements, create a JSONBin containing an object such as:
+To use the seasonal switches and player announcements, create a JSONBin containing an object such as:
 
 ```json
 {
-  "christmasMode": false,
+  "seasonalMode": "off",
   "updates": []
 }
 ```
+
+The admin buttons switch between `off`, `christmas`, `newyear`, `valentines`, `stpatricks`, `easter`, `thanksgiving`, `halloween`, `summer`, and `backtoschool`. Existing bins with only `christmasMode` or `newYearMode` booleans continue to work; the first admin change adds `seasonalMode` and keeps those legacy fields in sync.
 
 Configure its bin ID and master key on the server:
 
@@ -49,4 +51,4 @@ ADMIN_PASSWORD="use-a-long-unique-secret-here" \
 node server.js
 ```
 
-The admin switch updates `christmasMode` and the update editor appends published announcements to `updates`, preserving all other JSONBin fields. New announcements appear in a welcome modal on both `index.html` and `/christmas.html`; each browser sees an announcement once, and the Christmas page’s Updates button opens the latest ten. When Christmas mode is enabled, `index.html` redirects to the Christmas page. Keep the JSONBin key server-side; it is never sent to browsers. Without both JSONBin settings, the admin page still works but displays that JSONBin is not configured. Use HTTPS for admin access outside localhost. If TLS terminates at a trusted reverse proxy, set `TRUST_PROXY=true` so the admin session cookie receives the `Secure` attribute. Only enable that option when the server is actually behind a trusted proxy.
+The admin switch updates `seasonalMode` and keeps the legacy Christmas/New Year booleans in sync; the update editor appends published announcements to `updates`, preserving all other JSONBin fields. Christmas and New Year open their dedicated editions; the other seasonal modes apply themed colors and banners to the main game. New announcements appear in a welcome modal on the game pages; each browser sees an announcement once, and the Christmas page’s Updates button opens the latest ten. Keep the JSONBin key server-side; it is never sent to browsers. Without both JSONBin settings, the admin page still works but displays that JSONBin is not configured. Use HTTPS for admin access outside localhost. If TLS terminates at a trusted reverse proxy, set `TRUST_PROXY=true` so the admin session cookie receives the `Secure` attribute. Only enable that option when the server is actually behind a trusted proxy.

@@ -26,7 +26,7 @@
       </form>
       <button id="staticConnectLink" class="text-button" type="button" hidden>Using GitHub Pages? Connect JSONBin</button>
       <form id="staticLoginForm" hidden>
-        <p class="connection-tip"><strong>Quick setup:</strong> create a JSONBin with a <code>christmasMode</code> boolean and an <code>updates</code> array, then enter its Bin ID and Master Key here.</p>
+        <p class="connection-tip"><strong>Quick setup:</strong> create a JSONBin with a <code>seasonalMode</code> value and an <code>updates</code> array, then enter its Bin ID and Master Key here.</p>
         <label for="binId">JSONBin bin ID</label>
         <input id="binId" name="binId" autocomplete="off" value="6b12ea979ae09061bb97d739" required>
         <label for="binKey">JSONBin Master Key</label>
@@ -52,9 +52,9 @@
 
       <p id="dashboardStatus" class="status" role="status" aria-live="polite"></p>
       <section id="staticModeNotice" class="panel static-notice" hidden>
-        GitHub Pages mode: Christmas settings and player updates use JSONBin directly. Live server stats and room controls need a Node backend.
-        <p>The game link below carries the current Christmas-mode setting. For the plain site URL to follow future toggle changes and show announcements, allow public reads on the bin. The link never contains your Master Key.</p>
-        <a id="playerGameLink" class="back-link" href="./index.html" hidden>Open game with holiday mode + updates 🎄</a>
+        GitHub Pages mode: seasonal settings and player updates use JSONBin directly. Live server stats and room controls need a Node backend.
+        <p>The game link below carries the current seasonal setting. For the plain site URL to follow future toggle changes and show announcements, allow public reads on the bin. The link never contains your Master Key.</p>
+        <a id="playerGameLink" class="back-link" href="./index.html" hidden>Open game with seasonal mode + updates ✨</a>
       </section>
       <section id="statsGrid" class="stats-grid" aria-label="Live game statistics"></section>
 
@@ -62,13 +62,13 @@
         <div class="holiday-copy">
           <p class="eyebrow">✨ ONE-CLICK FESTIVE TAKEOVER</p>
           <h2 id="holidayTitle">Christmas mode</h2>
-          <p class="muted">Give every player a sprinkle of holiday magic. This switch updates your JSONBin setting and the game picks it up automatically.</p>
+          <p class="muted">Give every player a sprinkle of holiday magic. Only one seasonal event can be active at a time.</p>
           <p id="binStatus" class="bin-status" role="status" aria-live="polite">Checking the sleigh connection…</p>
           <p id="syncedAt" class="synced-at"></p>
         </div>
         <div class="holiday-action">
-          <span id="modeBadge" class="mode-badge" data-enabled="false">🎁 OFF DUTY</span>
-          <button id="christmasToggle" class="christmas-toggle" type="button" aria-pressed="false" disabled>
+          <span id="modeBadge" class="mode-badge" data-seasonal-badge="christmas" data-enabled="false">🎁 OFF DUTY</span>
+          <button id="christmasToggle" class="christmas-toggle" data-seasonal-mode="christmas" data-label="Christmas" type="button" aria-pressed="false" disabled>
             Turn on Christmas
           </button>
           <span class="toggle-hint">Changes apply to players automatically</span>
@@ -79,16 +79,107 @@
         <div class="holiday-copy">
           <p class="eyebrow">🎆 ONE-CLICK NEW YEAR TAKEOVER</p>
           <h2 id="newYearTitle">New Year mode</h2>
-          <p class="muted">Send every player into the New Year edition. Turning this on switches off Christmas mode.</p>
+          <p class="muted">Send every player into the New Year edition.</p>
           <p id="newYearBinStatus" class="bin-status" role="status" aria-live="polite">Checking the celebration connection…</p>
           <p id="newYearSyncedAt" class="synced-at"></p>
         </div>
         <div class="holiday-action">
-          <span id="newYearModeBadge" class="mode-badge" data-enabled="false">🌙 OFF DUTY</span>
-          <button id="newYearToggle" class="christmas-toggle newyear-toggle" type="button" aria-pressed="false" disabled>
+          <span id="newYearModeBadge" class="mode-badge" data-seasonal-badge="newyear" data-enabled="false">🌙 OFF DUTY</span>
+          <button id="newYearToggle" class="christmas-toggle newyear-toggle" data-seasonal-mode="newyear" data-label="New Year" type="button" aria-pressed="false" disabled>
             Turn on New Year
           </button>
           <span class="toggle-hint">Changes apply to players automatically</span>
+        </div>
+      </section>
+
+      <section class="panel holiday-panel" aria-labelledby="valentinesTitle">
+        <div class="holiday-copy">
+          <p class="eyebrow">💝 LOVE IS IN THE AIR</p>
+          <h2 id="valentinesTitle">Valentine’s mode</h2>
+          <p class="muted">Give the game a rosy Valentine’s Day look.</p>
+        </div>
+        <div class="holiday-action">
+          <span class="mode-badge" data-seasonal-badge="valentines" data-enabled="false">💝 OFF DUTY</span>
+          <button class="christmas-toggle" data-seasonal-mode="valentines" data-label="Valentine’s" type="button" aria-pressed="false" disabled>Turn on Valentine’s</button>
+          <span class="toggle-hint">Only one seasonal event can be active</span>
+        </div>
+      </section>
+
+      <section class="panel holiday-panel" aria-labelledby="stpatricksTitle">
+        <div class="holiday-copy">
+          <p class="eyebrow">🍀 LUCKY FLIPS</p>
+          <h2 id="stpatricksTitle">St. Patrick’s mode</h2>
+          <p class="muted">Bring a little shamrock green to the game.</p>
+        </div>
+        <div class="holiday-action">
+          <span class="mode-badge" data-seasonal-badge="stpatricks" data-enabled="false">🍀 OFF DUTY</span>
+          <button class="christmas-toggle" data-seasonal-mode="stpatricks" data-label="St. Patrick’s" type="button" aria-pressed="false" disabled>Turn on St. Patrick’s</button>
+          <span class="toggle-hint">Only one seasonal event can be active</span>
+        </div>
+      </section>
+
+      <section class="panel holiday-panel" aria-labelledby="easterTitle">
+        <div class="holiday-copy">
+          <p class="eyebrow">🐣 SPRINGTIME FLIPS</p>
+          <h2 id="easterTitle">Easter mode</h2>
+          <p class="muted">Bring pastel colors and springtime cheer to the game.</p>
+        </div>
+        <div class="holiday-action">
+          <span class="mode-badge" data-seasonal-badge="easter" data-enabled="false">🐣 OFF DUTY</span>
+          <button class="christmas-toggle" data-seasonal-mode="easter" data-label="Easter" type="button" aria-pressed="false" disabled>Turn on Easter</button>
+          <span class="toggle-hint">Only one seasonal event can be active</span>
+        </div>
+      </section>
+
+      <section class="panel holiday-panel" aria-labelledby="thanksgivingTitle">
+        <div class="holiday-copy">
+          <p class="eyebrow">🦃 THANKFUL FOR FLIPS</p>
+          <h2 id="thanksgivingTitle">Thanksgiving mode</h2>
+          <p class="muted">Warm up FlipIt with autumn-inspired colors.</p>
+        </div>
+        <div class="holiday-action">
+          <span class="mode-badge" data-seasonal-badge="thanksgiving" data-enabled="false">🦃 OFF DUTY</span>
+          <button class="christmas-toggle" data-seasonal-mode="thanksgiving" data-label="Thanksgiving" type="button" aria-pressed="false" disabled>Turn on Thanksgiving</button>
+          <span class="toggle-hint">Only one seasonal event can be active</span>
+        </div>
+      </section>
+
+      <section class="panel holiday-panel" aria-labelledby="halloweenTitle">
+        <div class="holiday-copy">
+          <p class="eyebrow">🎃 SPOOKY SEASON</p>
+          <h2 id="halloweenTitle">Halloween mode</h2>
+          <p class="muted">Give the game a spooky orange-and-purple look.</p>
+        </div>
+        <div class="holiday-action">
+          <span class="mode-badge" data-seasonal-badge="halloween" data-enabled="false">🎃 OFF DUTY</span>
+          <button class="christmas-toggle" data-seasonal-mode="halloween" data-label="Halloween" type="button" aria-pressed="false" disabled>Turn on Halloween</button>
+          <span class="toggle-hint">Only one seasonal event can be active</span>
+        </div>
+      </section>
+
+      <section class="panel holiday-panel" aria-labelledby="summerTitle">
+        <div class="holiday-copy">
+          <p class="eyebrow">☀️ SUNNY DAYS</p>
+          <h2 id="summerTitle">Summer mode</h2>
+          <p class="muted">Bring sunny colors and a summer vibe to FlipIt.</p>
+        </div>
+        <div class="holiday-action">
+          <span class="mode-badge" data-seasonal-badge="summer" data-enabled="false">☀️ OFF DUTY</span>
+          <button class="christmas-toggle" data-seasonal-mode="summer" data-label="Summer" type="button" aria-pressed="false" disabled>Turn on Summer</button>
+          <span class="toggle-hint">Only one seasonal event can be active</span>
+        </div>
+      </section>
+
+      <section class="panel holiday-panel" aria-labelledby="backToSchoolTitle">
+        <div class="holiday-copy">
+          <p class="eyebrow">📚 BACK TO CLASS</p>
+          <h2 id="backToSchoolTitle">Back to School mode</h2>
+          <p class="muted">Give FlipIt a colorful classroom-inspired look.</p>
+        </div>
+        <div class="holiday-action">
+          <span class="mode-badge" data-seasonal-badge="backtoschool" data-enabled="false">📚 OFF DUTY</span>
+          <button class="christmas-toggle" data-seasonal-mode="backtoschool" data-label="Back to School" type="button" aria-pressed="false" disabled>Turn on Back to School</button>
+          <span class="toggle-hint">Only one seasonal event can be active</span>
         </div>
       </section>
 
@@ -97,7 +188,7 @@
           <div>
             <p class="eyebrow">📣 PASS THE ELF-MAIL</p>
             <h2 id="updatesTitle">Player update board</h2>
-            <p class="muted">Publish an announcement to JSONBin. Players see new updates in a welcome modal on the Christmas game page.</p>
+            <p class="muted">Publish an announcement to JSONBin. Players see new updates in a welcome modal when they open the game.</p>
           </div>
         </div>
         <form id="updateForm" class="update-form">
@@ -116,14 +207,14 @@
           <textarea id="updateMessage" name="message" rows="4" maxlength="2000" placeholder="Tell players about new features, events, or fixes…" required></textarea>
           <small id="messageCount" class="field-count">0 / 2000</small>
           <div class="update-submit-row">
-            <p id="updatesStatus" class="status" role="status" aria-live="polite">A fresh update pops up for players when they visit the Christmas game.</p>
+            <p id="updatesStatus" class="status" role="status" aria-live="polite">A fresh update pops up for players when they visit the game.</p>
             <button id="publishUpdateButton" class="primary" type="submit" disabled>Publish update 🚀</button>
           </div>
         </form>
         <aside class="update-preview" aria-live="polite">
           <span class="preview-label">👀 PLAYER PREVIEW</span>
           <h3 id="updatePreviewTitle">Your update title goes here</h3>
-          <p id="updatePreviewMessage">Your announcement will appear in a welcome popup when players open the Christmas game link.</p>
+          <p id="updatePreviewMessage">Your announcement will appear in a welcome popup when players open the game link.</p>
           <small id="updatePreviewVersion">No version added</small>
         </aside>
         <div id="updatesList" class="updates-list" aria-label="Published updates"></div>
